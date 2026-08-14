@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MeteoDataSystem — MDS CNATS V4.2.1</title>
+<style>
+:root{--bg:#101820;--panel:#0b1017;--btn:#1f3342;--btn2:#176b87;--cyan:#64d8ff;--green:#9ef01a;--muted:#9aa8b5;--danger:#7b3030}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}header{text-align:center;padding:20px 12px 10px}h1{margin:0;color:var(--cyan);font-size:25px}.sub{font-weight:bold;font-size:11px;margin-top:5px}.status{color:var(--green);font-weight:bold;margin:12px 0;font-size:12px}.wrap{max-width:1050px;margin:auto;padding:0 14px 25px}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}button,.filebtn{border:0;border-radius:6px;background:var(--btn);color:white;font-weight:bold;padding:13px;cursor:pointer}.filebtn{display:block;text-align:center}.filebtn input{display:none}button:hover,.filebtn:hover{background:#31556b}.danger{background:var(--danger)}.primary{background:var(--btn2)}.panel{background:var(--panel);border-radius:8px;padding:12px;margin-top:12px}.tablewrap{overflow:auto;max-height:380px}table{border-collapse:collapse;width:100%;min-width:720px}th,td{padding:7px;border-bottom:1px solid #263640;text-align:center;font-size:12px}th{color:var(--cyan)}pre{white-space:pre-wrap;font:12px/1.45 "Courier New",monospace;margin:0}.modal{display:none;position:fixed;inset:0;background:#000b;z-index:50;padding:12px;overflow:auto}.modal.active{display:flex;align-items:flex-start;justify-content:center}.card{width:min(900px,100%);margin:10px auto;background:var(--bg);border-radius:10px;padding:16px}.modal h2{color:var(--cyan);margin-top:0}.close{float:right;background:var(--danger);padding:8px 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}label{font-size:12px;font-weight:bold}input,select{width:100%;padding:10px;border-radius:5px;border:1px solid #43515b;background:#071016;color:#fff;margin-top:4px}canvas{display:block;background:#fff;width:100%;height:auto;border-radius:5px}.canvaswrap{overflow:auto;background:#fff}.loading{display:none;position:fixed;inset:0;background:#000b;z-index:100;align-items:center;justify-content:center}.loading.active{display:flex}.loadbox{background:var(--bg);padding:25px;border-radius:10px;text-align:center}.spin{width:36px;height:36px;border:4px solid #334;border-top-color:var(--cyan);border-radius:50%;animation:sp 1s linear infinite;margin:auto auto 14px}@keyframes sp{to{transform:rotate(360deg)}}.small{font-size:11px;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}.badge{display:inline-block;padding:3px 7px;border-radius:12px;background:#1b2b36;font-size:11px;margin:2px}.footer{text-align:center;color:var(--muted);font-size:9px;margin-top:12px}.field-error{display:none;color:#ff8f8f;font-size:11px;line-height:1.3;margin-top:4px}.field-error.show{display:block}.input-invalid{border-color:#e44!important;box-shadow:0 0 0 1px #e44}.network-actions{margin-top:8px}.network-fallback{padding:10px;border-radius:7px;background:#14212a;border:1px solid #334650;margin-top:8px}.network-fallback b{color:var(--cyan)}
+.severity{margin:10px 0;padding:12px;border-radius:8px;background:#18242d;border:1px solid #2f4552;font-weight:bold}.severity.low{border-color:#4c7}.severity.hail{border-color:#e6a23c}.severity.supercell{border-color:#e44}.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:10px}.metric{padding:10px;border-radius:7px;background:#14212a;border:2px solid transparent;transition:.15s}.metric b{display:block;font-size:18px}.metric.hot{border:2px solid #e44;background:#3a1717}.metric.warn{border:2px solid #e6a23c;background:#3a2a17}.metric.risk-green{border-color:#42b883;background:#123326}.metric.risk-yellow{border-color:#e6c229;background:#3a3417}.metric.risk-orange{border-color:#e67e22;background:#3a2517}.metric.risk-red{border-color:#8b1e2d;background:#3a141a}.inline-edit{width:100%;min-width:72px;margin:0;padding:6px 4px;font-size:11px;text-align:center}.profile-edit-actions{white-space:nowrap}.profile-edit-actions button{padding:6px 8px;min-width:44px}.wind-profile-card{width:min(1050px,100%)}.snapshot-box{white-space:pre-wrap;background:#071016;border:1px solid #334650;border-radius:7px;padding:10px;font:12px/1.45 monospace}.light .snapshot-box{background:#f4f7f9;color:#111}.tooltip{position:fixed;display:none;z-index:200;background:#081017;color:#fff;border:1px solid #64d8ff;border-radius:7px;padding:8px 10px;font-size:11px;pointer-events:none;box-shadow:0 5px 20px #0008;white-space:nowrap}.compare-legend{font-size:11px;color:var(--muted);margin-top:8px}.light{--bg:#eef3f6;--panel:#fff;--btn:#d8e5ec;--btn2:#1c7c9b;--cyan:#12647c;--green:#287a35;--muted:#50606b;--danger:#a33}.light body{color:#111}.light .card{color:#111}.light input,.light select{background:#fff;color:#111}.light .metric{background:#edf3f6}.light .severity{background:#edf3f6}.full-card{width:min(1200px,100%)}.compare-card{width:min(1250px,100%)}.canvas-grid{display:grid;grid-template-columns:1fr;gap:12px}.history-drawer{position:fixed;right:0;top:0;bottom:0;width:min(390px,92vw);background:var(--bg);z-index:120;transform:translateX(105%);transition:.2s;box-shadow:-8px 0 30px #0008;padding:16px;overflow:auto}.history-drawer.active{transform:translateX(0)}.history-item{padding:10px;border:1px solid #334650;border-radius:8px;margin:7px 0;background:#14212a}.history-item b{display:block}.history-item button{padding:7px;margin-top:7px}.parcel-custom{border:2px dashed #ff8c00!important;background:#3a2517!important}.canvas-title{font-weight:bold;margin:4px 0}.mini-note{font-size:10px;color:var(--muted)}
+
+.v42-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:10px 0}.v42-card{background:#14212a;border:1px solid #334650;border-radius:9px;padding:11px}.v42-card b{display:block;font-size:18px;margin:3px 0}.v42-card span{font-size:10px;color:var(--muted)}.v42-section{margin-top:14px;padding-top:10px;border-top:1px solid #334650}.v42-bar{height:10px;background:#263640;border-radius:8px;overflow:hidden;margin:5px 0}.v42-bar i{display:block;height:100%;width:0;background:#64d8ff}.v42-table{width:100%;min-width:0}.v42-table th,.v42-table td{font-size:11px}.v42-good{border-color:#42b883}.v42-warn{border-color:#e6a23c}.v42-bad{border-color:#e44}.v42-select{display:flex;gap:7px;flex-wrap:wrap;align-items:end}.v42-select>div{flex:1;min-width:140px}.v42-note{font-size:10px;color:var(--muted)}.v42-replay{position:sticky;bottom:0;background:var(--bg);padding:8px;border-radius:8px;border:1px solid #334650}.v42-slider{width:100%}
+</style>
+
+<style id="v421-css">
+.v421-dashboard{max-height:92vh;overflow:auto}.v421-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.v421-card{background:#14212a;border:1px solid #334650;border-radius:10px;padding:10px;min-height:68px}.v421-card span{display:block;color:var(--muted);font-size:11px}.v421-card b{display:block;font-size:18px;margin:5px 0}.v421-card small{color:var(--muted);font-size:10px}.v421-card.warn{border-color:#e6a23c}.v421-card.bad{border-color:#e44}.v421-banner{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px;border-radius:10px;background:#172a34;border:1px solid #34505c;margin-bottom:10px}.v421-banner b{font-size:16px}.v421-banner span{font-size:11px;color:var(--muted)}.v421-sub,.v421-note{font-size:11px;color:var(--muted);margin:9px 0}.v421-radar{display:grid;gap:9px}.v421-radar>div{display:grid;grid-template-columns:145px 55px 1fr;align-items:center;gap:8px;font-size:11px}.v421-radar i{display:block;height:10px;background:#263640;border-radius:8px;overflow:hidden}.v421-radar em{display:block;height:100%;background:#64d8ff}.v421-summary,.v421-quality{padding:10px;border:1px solid #334650;border-radius:9px;background:#101a20;font-size:11px}.v421-bar{height:10px;background:#263640;border-radius:8px;overflow:hidden;margin:7px 0}.v421-bar i{display:block;height:100%;background:#64d8ff}.v421-hodo-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px}.v421-hodo-layout canvas{width:100%;height:auto;background:#101820;border-radius:8px}.v421-side{background:#14212a;border:1px solid #334650;border-radius:9px;padding:10px;font:12px/1.7 monospace;white-space:pre-wrap}.v421-severity{font-weight:600}@media(max-width:760px){.v421-hodo-layout{grid-template-columns:1fr}.v421-radar>div{grid-template-columns:110px 45px 1fr}}
+</style>
+<meta name="description" content="MeteoDataSystem — plataforma de análise atmosférica, sondagens, Skew-T, hodógrafa e diagnóstico convectivo.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header><h1>METEO DATA SYSTEM</h1><div class="sub">V4.2 ENGINE • DIAGNÓSTICO CONVECTIVO + CINEMÁTICA + QA + REPLAY + COMPARAÇÃO</div><div id="status" class="status">Perfil atual: 0 níveis</div><div id="severityPanel" class="severity low">Potencial de tempo severo: aguardando perfil...</div><div id="metricGrid" class="metric-grid"></div></header>
+<div class="wrap">
+<div class="menu">
+<button onclick="openModal('profileModal')">PERFIL ATMOSFÉRICO</button>
+<button onclick="openModal('soundingModal')">SONDAGEM REAL / IMPORTAR</button>
+<button onclick="showThermo()">TERMODINÂMICA</button>
+<button onclick="showSkewT()">SKEW-T LOG-P</button><button onclick="openWindProfile()">PERFIL DE VENTO</button>
+<button onclick="openDB()">BANCO DE DADOS</button><button onclick="toggleHistory()">HISTÓRICO RÁPIDO</button>
+<button onclick="clearProfile()">LIMPAR PERFIL</button><button onclick="openDataTools()">🧮 DADOS V4</button><button onclick="openLocation()">📍 LOCALIZAÇÃO</button><button onclick="toggleTheme()">DARK / LIGHT</button><button onclick="openComparator()">COMPARAR SONDAGENS</button>
+</div>
+<div class="panel tablewrap"><table><thead><tr><th>ID</th><th>Altitude (m)</th><th>Pressão (hPa)</th><th>Temp. (°C)</th><th>Dew Point (°C)</th><th>RH (%)</th><th>r (g/kg)</th><th>θ (K)</th><th>Direção (°)</th><th>Vento (kt)</th><th>Ações</th></tr></thead><tbody id="profileTable"></tbody></table></div>
+<div class="panel"><pre id="output">Nenhum cálculo executado.</pre></div>
+<div class="footer">Cálculos aproximados/educacionais • V4.1 • CSV/JSON com unidades explícitas • não substituem análise operacional.</div>
+</div>
+
+<div id="loading" class="loading"><div class="loadbox"><div class="spin"></div><div id="loadingText">Carregando...</div></div></div>
+
+<div id="profileModal" class="modal"><div class="card"><button class="close" onclick="closeModal('profileModal')">FECHAR</button><h2>PERFIL ATMOSFÉRICO</h2><div class="row"><button onclick="openModal('levelModal')">ADICIONAR NÍVEL</button><button onclick="showProfile()">MOSTRAR PERFIL</button><button onclick="removeSelectedLevel()">REMOVER SELECIONADO</button><button class="danger" onclick="clearProfile()">LIMPAR PERFIL</button></div><div id="profileList" class="panel"></div></div></div>
+
+<div id="levelModal" class="modal"><div class="card"><button class="close" onclick="closeModal('levelModal')">FECHAR</button><h2>NOVO NÍVEL</h2><div class="grid"><div><label>Altitude (m)</label><input id="f_alt" type="number"><div id="err_f_alt" class="field-error"></div></div><div><label>Pressão (hPa)</label><input id="f_p" type="number"><div id="err_f_p" class="field-error"></div></div><div><label>Temperatura (°C)</label><input id="f_t" type="number"><div id="err_f_t" class="field-error"></div></div><div><label>Dew Point (°C)</label><input id="f_td" type="number"><div id="err_f_td" class="field-error"></div></div><div><label>Direção (°)</label><input id="f_d" type="number" value="0"><div id="err_f_d" class="field-error"></div></div><div><label>Vento (kt)</label><input id="f_v" type="number" value="0"><div id="err_f_v" class="field-error"></div></div></div><div id="levelFormError" class="field-error"></div><button class="primary" onclick="addLevel()">ADICIONAR NÍVEL</button></div></div>
+
+<div id="soundingModal" class="modal"><div class="card"><button class="close" onclick="closeModal('soundingModal')">FECHAR</button><h2>SONDAGEM REAL / IMPORTAR</h2><label class="filebtn">IMPORTAR CSV / TXT / JSON<input id="soundingFile" type="file" accept=".csv,.txt,.dat,.json" onchange="importFile(this.files[0])"></label><p class="small">Formato legado: altitude,pressao,temperatura,dewpoint,direcao,vento. V4 também aceita vento_nos, vento_ms, vento_kmh e JSON V4.</p><hr><h3>NOAA / NCEI IGRA 2.x</h3><div class="grid"><div><label>ID IGRA</label><input id="station" placeholder="USM00072201"></div><div><label>Data UTC</label><input id="sdate" type="date"></div><div><label>Hora UTC</label><select id="shour"><option value="00">00</option><option value="12" selected>12</option></select></div></div><div class="row"><button class="primary" onclick="downloadIGRA()">BAIXAR SONDAGEM</button><button onclick="downloadStations()">LISTAR ESTAÇÕES</button></div><p id="networkStatus" class="small">A aplicação tenta primeiro a NOAA diretamente. Se o navegador bloquear por CORS, ela tenta automaticamente um fallback público. Para uso offline/mais confiável, prefira importar um CSV/TXT local.</p><div class="network-fallback"><b>Fallback / offline</b><div class="small">Se a NOAA não responder, você pode importar um arquivo local no formato <code>altitude,pressao,temperatura,dewpoint,direcao,vento</code>. O fallback público é apenas uma conveniência e não é indicado para uso operacional.</div><div class="network-actions"><button onclick="downloadExampleCSV()">BAIXAR CSV DE EXEMPLO</button></div></div></div></div>
+
+<div id="thermoModal" class="modal"><div class="card"><button class="close" onclick="closeModal('thermoModal')">FECHAR</button><h2>TERMODINÂMICA V4.1</h2><pre id="thermoText"></pre></div></div>
+
+<div id="skewModal" class="modal"><div class="card full-card"><button class="close" onclick="closeModal('skewModal')">FECHAR</button><h2>SKEW-T LOG-P V4.1</h2><div class="row"><button class="primary" onclick="showSkewT()">ATUALIZAR</button><button onclick="exportSkewT()">BAIXAR GRÁFICO (PNG)</button><button onclick="exportSkewTSVG()">BAIXAR GRÁFICO (SVG)</button><button onclick="resetParcelOrigin()">PARCELA AUTOMÁTICA</button><button onclick="openHodograph()">HODÓGRAFA</button><button onclick="exportReportPDF()">EXPORTAR RELATÓRIO (PDF)</button><button onclick="exportCSV()">EXPORTAR CSV</button><button onclick="exportJSON()">EXPORTAR JSON</button><button class="primary" onclick="copyExecutiveSummary()">COPIAR RESUMO EXECUTIVO</button></div><div class="canvaswrap" id="skewWrap"><canvas id="skewCanvas" width="1200" height="900"></canvas><div id="skewTooltip" class="tooltip"></div></div><div class="compare-legend">Passe o mouse ou toque no gráfico para consultar o nível mais próximo.</div></div></div>
+
+<div id="dbModal" class="modal"><div class="card"><button class="close" onclick="closeModal('dbModal')">FECHAR</button><h2>BANCO DE DADOS</h2><div class="row"><button class="primary" onclick="saveDB()">SALVAR PERFIL</button><button onclick="loadSelectedDB()">CARREGAR SELECIONADO</button><button class="danger" onclick="deleteSelectedDB()">EXCLUIR SELECIONADO</button></div><div id="dbList" class="panel"></div></div></div>
+
+<div id="hodoModal" class="modal"><div class="card full-card"><button class="close" onclick="closeModal('hodoModal')">FECHAR</button><h2>HODÓGRAFA</h2><div class="row"><button onclick="drawHodograph()">ATUALIZAR</button><button onclick="exportHodograph()">BAIXAR HODÓGRAFA (PNG)</button><button onclick="exportHodographSVG()">BAIXAR HODÓGRAFA (SVG)</button></div><div class="canvaswrap"><canvas id="hodoCanvas" width="1100" height="800"></canvas></div><div id="hodoInfo" class="small"></div></div></div>
+<div id="windModal" class="modal"><div class="card wind-profile-card"><button class="close" onclick="closeModal('windModal')">FECHAR</button><h2>PERFIL VERTICAL DE VENTO</h2><div class="row"><button class="primary" onclick="drawWindProfile()">ATUALIZAR</button><button onclick="exportWindProfile()">BAIXAR PERFIL DE VENTO (PNG)</button><button onclick="copyExecutiveSummary()">COPIAR RESUMO EXECUTIVO</button></div><div class="canvaswrap"><canvas id="windCanvas" width="1050" height="850"></canvas></div><div id="windInfo" class="small"></div></div></div><div id="compareModal" class="modal"><div class="card compare-card"><button class="close" onclick="closeModal('compareModal')">FECHAR</button><h2>COMPARADOR DE SONDAGENS</h2><p class="small">Carregue duas sondagens CSV/TXT e veja temperatura e ponto de orvalho sobrepostos. A sondagem A usa vermelho/azul; B usa laranja/ciano.</p><div class="row"><label class="filebtn">SONDAGEM A<input id="compareA" type="file" accept=".csv,.txt,.dat" onchange="loadCompareFile('A',this.files[0])"></label><label class="filebtn">SONDAGEM B<input id="compareB" type="file" accept=".csv,.txt,.dat" onchange="loadCompareFile('B',this.files[0])"></label><button class="primary" onclick="drawComparison()">SOBREPOR</button></div><div class="row"><select id="compareHistoryA"><option value="">Selecionar A do histórico...</option></select><select id="compareHistoryB"><option value="">Selecionar B do histórico...</option></select><button onclick="useHistoryForCompare()">USAR HISTÓRICO</button><button onclick="exportComparison()">BAIXAR COMPARAÇÃO (PNG)</button></div><div class="canvaswrap"><canvas id="compareCanvas" width="1200" height="900"></canvas></div><div id="compareInfo" class="small"></div></div></div>
+
+<div id="dataToolsModal" class="modal"><div class="card full-card"><button class="close" onclick="closeModal('dataToolsModal')">FECHAR</button><h2>🧮 DADOS V4 — CENTRO DE DADOS</h2><p class="small">Padronização, controle de qualidade, variáveis derivadas, níveis isobáricos e exportação estruturada.</p>
+<div class="panel"><h3>📋 Resumo do conjunto</h3><div id="v4DataSummary" class="metric-grid"></div></div>
+<div class="panel"><h3>📐 Metadados e unidades</h3><div class="grid"><div><label>Altitude</label><input value="altitude_m (m)" readonly></div><div><label>Pressão</label><input value="pressao_hpa (hPa)" readonly></div><div><label>Temperatura</label><input value="temperatura_c (°C)" readonly></div><div><label>Dew Point</label><input value="dewpoint_c (°C)" readonly></div><div><label>Vento UI</label><input value="vento_nos (kt)" readonly></div><div><label>Vento SI</label><input value="vento_ms (m/s)" readonly></div><div><label>Umidade relativa</label><input value="umidade_relativa_pct (%)" readonly></div><div><label>Razão de mistura</label><input value="razao_mistura_gkg (g/kg)" readonly></div><div><label>Temperatura potencial</label><input value="theta_k (K)" readonly></div></div></div>
+<div class="panel"><h3>🧪 Controle de qualidade</h3><div id="v4Quality" class="snapshot-box">Execute a análise para verificar o perfil.</div><div class="row" style="margin-top:8px"><button class="primary" onclick="analyzeV4Data()">ANALISAR QUALIDADE</button><button onclick="showDerivedSummary()">MOSTRAR VARIÁVEIS DERIVADAS</button></div></div>
+<div class="panel"><h3>📊 Níveis isobáricos</h3><p class="small">Os níveis abaixo são os padrões atuais do V4. A interpolação disponível no sistema é linear em pressão.</p><div class="row"><input id="v4CustomLevels" placeholder="Ex.: 1000,925,850,800,700,500,400,300" value="1000,850,700,500,400"><button class="primary" onclick="applyCustomStandardLevels()">ADICIONAR NÍVEIS</button><button onclick="exportCustomLevels()">EXPORTAR NÍVEIS</button></div><div id="v4LevelsStatus" class="small" style="margin-top:8px"></div></div>
+<div class="panel"><h3>💾 Exportação V4</h3><div class="row"><button class="primary" onclick="downloadV4CSV()">BAIXAR CSV V4</button><button onclick="downloadV4JSON()">BAIXAR JSON V4</button><button onclick="downloadV4FullJSON()">JSON COMPLETO + QUALIDADE</button><button onclick="exportStandardLevels()">EXPORTAR PADRÕES</button></div></div></div></div><div id="locationModal" class="modal">
+  <div class="card">
+    <button class="close" onclick="closeModal('locationModal')">FECHAR</button>
+    <h2>📍 LOCALIZAÇÃO</h2>
+    <p class="small">Use o GPS do aparelho ou informe as coordenadas manualmente. A localização é salva localmente junto ao perfil.</p>
+
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <label>Latitude (°)</label>
+          <input id="locLat" type="number" step="0.000001" min="-90" max="90" placeholder="-23.098">
+        </div>
+        <div>
+          <label>Longitude (°)</label>
+          <input id="locLon" type="number" step="0.000001" min="-180" max="180" placeholder="-48.925">
+        </div>
+        <div>
+          <label>Altitude do local (m) — opcional</label>
+          <input id="locAlt" type="number" step="0.1" min="-500" max="10000" placeholder="650">
+        </div>
+        <div>
+          <label>Nome do local — opcional</label>
+          <input id="locName" type="text" maxlength="120" placeholder="Ex.: Avaré - SP">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <button class="primary" onclick="getCurrentLocation()">📡 USAR MINHA LOCALIZAÇÃO</button>
+        <button onclick="saveLocationFromForm()">SALVAR LOCALIZAÇÃO</button>
+        <button onclick="clearLocation()">LIMPAR LOCALIZAÇÃO</button>
+      </div>
+
+      <div id="locationStatus" class="small" style="margin-top:10px"></div>
+      <div id="locationInfo" class="snapshot-box" style="margin-top:10px">Nenhuma localização definida.</div>
+
+      <div class="row" style="margin-top:10px">
+        <button onclick="openLocationMap()">ABRIR NO MAPA</button>
+        <button onclick="copyLocation()">COPIAR COORDENADAS</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="reportModal" class="modal"><div class="card"><button class="close" onclick="closeModal('reportModal')">FECHAR</button><h2>RELATÓRIO</h2><div id="reportContent"></div></div></div><aside id="historyDrawer" class="history-drawer"><button class="close" onclick="toggleHistory(false)">FECHAR</button><h2>HISTÓRICO RÁPIDO</h2><p class="small">Últimos perfis analisados nesta sessão. Você pode carregar um perfil ou enviá-lo ao comparador.</p><div id="historyList"></div></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+'use strict';
+const MDS_VERSION='4.1';
+const MDS_SCHEMA='MDS-CNATS-V4';
+const NOAA_BASE='https://www.ncei.noaa.gov/pub/data/igra/data/data-y2d/';
+const NOAA_STATIONS='https://www.ncei.noaa.gov/pub/data/igra/igra2-station-list.txt';
+const state={perfil:[],soundingInfo:'',location:null,units:{wind:'kt',temperature:'C'},db:[],profileVersion:0,capeCache:null,indexCache:null,kinematicCache:null,qualityCache:null,compareA:null,compareB:null,theme:'dark',skewHit:[],skewFrame:0,parcelOrigin:null,history:[],historyKey:'',historyMax:10};
+
+function escapeHTML(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;').replace(/'/g,'&#39;')}
+function touchProfile(){state.profileVersion++;state.capeCache=null;state.indexCache=null;state.kinematicCache=null;state.qualityCache=null}
+function closeTopModal(){const open=[...document.querySelectorAll('.modal.active')].pop();if(open)closeModal(open.id)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeTopModal()}});
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal'))closeModal(e.target.id)});
+
+function $(id){return document.getElementById(id)}
+function openModal(id){$(id).classList.add('active')}
+function closeModal(id){$(id).classList.remove('active')}
+function loading(on,text='Carregando...'){$('loadingText').textContent=text;$('loading').classList.toggle('active',on)}
+function num(x){const n=Number(String(x).replace(',','.').trim());if(!Number.isFinite(n))throw Error('Número inválido.');return n}
+function fmt(x,u=''){return x===null||x===undefined||!Number.isFinite(x)?'N/D':`${x.toFixed(1)}${u?' '+u:''}`}
+function sorted(){return [...state.perfil].sort((a,b)=>a.altitude-b.altitude)}
+function historyFingerprint(profile,info){return String(info||'')+'|'+profile.map(n=>[n.altitude,n.pressao,n.temperatura,n.dewpoint,n.direcao,n.vento].join(',')).join(';')}
+function historyMetrics(profile){const old={perfil:state.perfil,version:state.profileVersion,cape:state.capeCache,index:state.indexCache,kin:state.kinematicCache,origin:state.parcelOrigin};state.perfil=profile;state.capeCache=null;state.indexCache=null;state.kinematicCache=null;let out={cape:null,sh06:null};try{const r=capeMetrics();out.cape=Number(r?.mlcape??r?.surface?.cape??0);out.sh06=Number(shear(6000));}catch(_){}state.perfil=old.perfil;state.profileVersion=old.version;state.capeCache=old.cape;state.indexCache=old.index;state.kinematicCache=old.kin;return out}
+function addHistorySnapshot(profile=state.perfil,info=state.soundingInfo){if(!Array.isArray(profile)||profile.length<2)return;const key=historyFingerprint(profile,info);if(key===state.historyKey)return;state.historyKey=key;const m=historyMetrics(profile);state.history.unshift({id:Date.now()+Math.random(),info:info||'Perfil atual',time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),perfil:profile.map(n=>({...n})),cape:m.cape,sh06:m.sh06});state.history=state.history.slice(0,state.historyMax);try{sessionStorage.setItem('MDS_V4_1_HISTORY',JSON.stringify(state.history))}catch(_){}renderHistory();populateCompareHistory()}
+function loadHistory(){try{const h=JSON.parse(sessionStorage.getItem('MDS_V4_1_HISTORY')||'[]');state.history=Array.isArray(h)?h.slice(0,state.historyMax):[];}catch(_){state.history=[]}renderHistory();populateCompareHistory()}
+function renderHistory(){const d=$('historyList');if(!d)return;d.replaceChildren();if(!state.history.length){d.textContent='Nenhum perfil analisado ainda.';return}state.history.forEach((h,i)=>{const x=document.createElement('div');x.className='history-item';x.innerHTML=`<b>Perfil ${state.history.length-i} — ${escapeHTML(h.info)}</b><span class="small">${h.time} • ${h.perfil.length} níveis • CAPE ${fmt(h.cape,'J/kg')} • Shear 0–6 ${fmt(h.sh06,'kt')}</span>`;const row=document.createElement('div');const load=document.createElement('button');load.textContent='CARREGAR';load.onclick=()=>loadHistoryProfile(i);const a=document.createElement('button');a.textContent='USAR COMO A';a.onclick=()=>setCompareFromHistory(i,'A');const b=document.createElement('button');b.textContent='USAR COMO B';b.onclick=()=>setCompareFromHistory(i,'B');row.append(load,a,b);x.appendChild(row);d.appendChild(x)})}
+function toggleHistory(force){const d=$('historyDrawer');if(!d)return;const on=force===undefined?!d.classList.contains('active'):force;d.classList.toggle('active',on);if(on)renderHistory()}
+function loadHistoryProfile(i){const h=state.history[i];if(!h)return;state.perfil=h.perfil.map(n=>({...n}));state.soundingInfo=h.info;state.parcelOrigin=null;touchProfile();saveLocal();updateStatus();renderProfileList();toggleHistory(false);alert('Perfil do histórico carregado.')}
+function populateCompareHistory(){const a=$('compareHistoryA'),b=$('compareHistoryB');if(!a||!b)return;const fill=(sel)=>{const old=sel.value;sel.innerHTML='<option value="">Selecionar do histórico...</option>';state.history.forEach((h,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`${i+1}: ${h.info} • CAPE ${fmt(h.cape,'J/kg')}`;sel.appendChild(o)});if(old&&state.history[Number(old)])sel.value=old};fill(a);fill(b)}
+function setCompareFromHistory(i,which){const h=state.history[i];if(!h)return;state['compare'+which]=h.perfil.map(n=>({...n}));const sel=$('compareHistory'+which);if(sel)sel.value=String(i);openModal('compareModal');if(state.compareA&&state.compareB)drawComparison();else $('compareInfo').textContent=`Perfil ${which} selecionado do histórico. Selecione o outro perfil.`}
+function useHistoryForCompare(){const a=Number($('compareHistoryA')?.value),b=Number($('compareHistoryB')?.value);if(!Number.isInteger(a)||!state.history[a]||!Number.isInteger(b)||!state.history[b])return alert('Selecione os dois perfis no histórico.');state.compareA=state.history[a].perfil.map(n=>({...n}));state.compareB=state.history[b].perfil.map(n=>({...n}));drawComparison()}
+function profileQuality(){const p=sorted();if(p.length<2)return {level:'insuficiente',issues:['São necessários pelo menos 2 níveis.']};const issues=[];for(let i=1;i<p.length;i++){if(p[i].altitude<=p[i-1].altitude)issues.push('Altitudes não estritamente crescentes.');if(p[i].pressao>=p[i-1].pressao)issues.push('Pressão não decresce com altitude.');}for(const n of p){if(n.dewpoint>n.temperatura+0.001)issues.push(`Td > T em ${n.altitude.toFixed(0)} m.`);if(n.pressao<50&&n.vento>250)issues.push(`Vento extremo em ${n.altitude.toFixed(0)} m.`)}return {level:issues.length?'atenção':'bom',issues:[...new Set(issues)]}}
+
+function updateStatus(){ const q=profileQuality(); $('status').textContent=`Perfil atual: ${state.perfil.length} níveis${state.soundingInfo?' • '+state.soundingInfo:''}${state.location?' • 📍 '+locationText(state.location):''} • qualidade: ${q.level}`;renderTable(); updateSeverityPanel(); if(state.perfil.length>=2) addHistorySnapshot(); }
+function saveLocal(){localStorage.setItem('MDS_V4_1_PROFILE',JSON.stringify({schema:'MDS-CNATS-V4',version:'4.1',perfil:state.perfil,soundingInfo:state.soundingInfo,location:state.location}))}
+function loadLocal(){try{const x=JSON.parse(localStorage.getItem('MDS_V4_1_PROFILE')||localStorage.getItem('MDS_V4_PROFILE')||'{}');state.perfil=[];try{state.perfil=cleanProfile(x.perfil||[])}catch(_){state.perfil=[]}state.soundingInfo=x.soundingInfo||'';state.location=x.location&&Number.isFinite(Number(x.location.lat))&&Number.isFinite(Number(x.location.lon))?{lat:Number(x.location.lat),lon:Number(x.location.lon),alt:Number.isFinite(Number(x.location.alt))?Number(x.location.alt):null,name:String(x.location.name||''),accuracy:Number.isFinite(Number(x.location.accuracy))?Number(x.location.accuracy):null}:null;state.profileVersion=1;state.capeCache=null}catch(e){state.perfil=[];state.soundingInfo='';state.profileVersion=1;state.capeCache=null}}
+function saturationVaporPressure(T){return 6.112*Math.exp((17.67*T)/(T+243.5))}
+function relativeHumidity(T,Td){if(!Number.isFinite(Number(T))||!Number.isFinite(Number(Td)))return NaN;const e=saturationVaporPressure(Number(Td)),es=saturationVaporPressure(Number(T));return Math.max(0,Math.min(100,100*e/es))}
+function mixingRatio(p,Td){p=Number(p);Td=Number(Td);if(!Number.isFinite(p)||!Number.isFinite(Td))return NaN;const e=saturationVaporPressure(Td);if(e>=p)return NaN;return 1000*0.62197*e/(p-e)}
+function potentialTemperature(T,p){T=Number(T);p=Number(p);if(!Number.isFinite(T)||!Number.isFinite(p)||p<=0)return NaN;return (T+273.15)*Math.pow(1000/p,0.2854)}
+function windMs(knots){return Number(knots)*0.514444}
+function windKt(ms){return Number(ms)/0.514444}
+function derived(n){return {umidade_relativa_pct:relativeHumidity(n.temperatura,n.dewpoint),razao_mistura_gkg:mixingRatio(n.pressao,n.dewpoint),theta_k:potentialTemperature(n.temperatura,n.pressao),vento_ms:windMs(n.vento),vento_nos:Number(n.vento)}}
+function v4Metadata(){return {schema:'MDS-CNATS-V4',version:'4.1',units:{altitude:'m',pressure:'hPa',temperature:'degC',dewpoint:'degC',wind_legacy:'kt',wind_si:'m/s',relative_humidity:'%',mixing_ratio:'g/kg',potential_temperature:'K'},derived:['umidade_relativa_pct','razao_mistura_gkg','theta_k','vento_ms'],vertical_standard_levels_hpa:[1000,850,700,500,400],delimiter:','}}
+function v4Records(profile=state.perfil){return [...profile].sort((a,b)=>a.altitude-b.altitude).map(n=>({...n,...derived(n),temperatura_k:n.temperatura+273.15,dewpoint_k:n.dewpoint+273.15}))}
+function csvEscape(v){const s=String(v??'');return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function downloadV4CSV(profile=state.perfil,name='MDS_CNATS_V4_perfil.csv'){if(!profile.length)return alert('Perfil vazio.');const lines=['# MDS-CNATS-V4','# schema_version=4.1','# units=altitude_m:m;pressao_hpa:hPa;temperatura_c:degC;dewpoint_c:degC;direcao_deg:deg;vento_nos:kt;vento_ms:m/s;umidade_relativa_pct:%;razao_mistura_gkg:g/kg;theta_k:K','# standard_pressure_levels_hPa=1000,850,700,500,400','altitude_m,pressao_hpa,temperatura_c,temperatura_k,dewpoint_c,dewpoint_k,umidade_relativa_pct,razao_mistura_gkg,theta_k,direcao_deg,vento_nos,vento_ms'];for(const n of v4Records(profile))lines.push([n.altitude,n.pressao,n.temperatura,n.temperatura_k,n.dewpoint,n.dewpoint_k,n.umidade_relativa_pct,n.razao_mistura_gkg,n.theta_k,n.direcao,n.vento_nos,n.vento_ms].map(csvEscape).join(','));downloadBlob(lines.join('\n'),name,'text/csv;charset=utf-8')}
+function downloadV4JSON(profile=state.perfil){if(!profile.length)return alert('Perfil vazio.');downloadBlob(JSON.stringify({metadata:v4Metadata(),location:state.location,soundingInfo:state.soundingInfo,levels:v4Records(profile)},null,2),'MDS_CNATS_V4_perfil.json','application/json;charset=utf-8')}
+function interpolateAtPressure(profile,target){const p=[...profile].sort((a,b)=>b.pressao-a.pressao);for(const n of p)if(Math.abs(n.pressao-target)<0.001)return {...n,pressao:target};for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if((a.pressao>=target&&target>=b.pressao)||(b.pressao>=target&&target>=a.pressao)){const f=(target-a.pressao)/(b.pressao-a.pressao),lerp=(x,y)=>x+(y-x)*f;return {altitude:lerp(a.altitude,b.altitude),pressao:target,temperatura:lerp(a.temperatura,b.temperatura),dewpoint:lerp(a.dewpoint,b.dewpoint),direcao:lerp(a.direcao,b.direcao),vento:lerp(a.vento,b.vento),interpolado:true}}}return null}
+function standardPressureLevels(profile=state.perfil){return [1000,850,700,500,400].map(p=>interpolateAtPressure(profile,p)).filter(Boolean)}
+function applyStandardLevels(){if(state.perfil.length<2)return alert('Perfil insuficiente.');const targets=standardPressureLevels(state.perfil),merged=[...state.perfil];let added=0;for(const n of targets)if(!merged.some(x=>Math.abs(x.pressao-n.pressao)<0.05)){merged.push(n);added++}if(!added)return alert('Todos os níveis padrão disponíveis já existem.');state.perfil=cleanProfile(merged);touchProfile();saveLocal();updateStatus();renderProfileList();alert(`${added} nível(is) isobárico(s) adicionado(s).`)}
+function exportStandardLevels(){const p=standardPressureLevels(state.perfil);if(!p.length)return alert('Nenhum nível padrão disponível.');downloadV4CSV(p,'MDS_CNATS_V4_niveis_isobaricos.csv')}
+function showDerivedSummary(){if(!state.perfil.length)return alert('Perfil vazio.');const lines=['MDS CNATS V4 — VARIÁVEIS DERIVADAS','='.repeat(72),'Altitude | Pressão | RH % | r g/kg | θ K | vento m/s','-'.repeat(72)];for(const n of sorted()){const d=derived(n);lines.push(`${n.altitude.toFixed(0).padStart(7)} | ${n.pressao.toFixed(1).padStart(8)} | ${d.umidade_relativa_pct.toFixed(1).padStart(5)} | ${d.razao_mistura_gkg.toFixed(2).padStart(6)} | ${d.theta_k.toFixed(2).padStart(6)} | ${d.vento_ms.toFixed(2).padStart(8)}`)}$('output').textContent=lines.join('\n');closeModal('dataToolsModal')}
+function v4QualityReport(profile=state.perfil){
+ const p=[...profile].sort((a,b)=>a.altitude-b.altitude);const issues=[],warnings=[];
+ if(p.length<2)issues.push('Perfil possui menos de 2 níveis.');
+ let dupAlt=0,dupP=0,pressureBad=0,tdAboveT=0,gaps=[];
+ for(let i=0;i<p.length;i++){
+  const n=p[i]; if(n.dewpoint>n.temperatura+0.001)tdAboveT++;
+  if(i){const a=p[i-1],dz=n.altitude-a.altitude;gaps.push(dz);if(Math.abs(dz)<0.5)dupAlt++;if(Math.abs(n.pressao-a.pressao)<0.05)dupP++;if(n.pressao>=a.pressao)pressureBad++;}
+ }
+ if(dupAlt)warnings.push(`${dupAlt} intervalo(s) com altitudes praticamente duplicadas.`);
+ if(dupP)warnings.push(`${dupP} intervalo(s) com pressões praticamente duplicadas.`);
+ if(pressureBad)issues.push(`${pressureBad} inversão(ões) de pressão com a altitude.`);
+ if(tdAboveT)warnings.push(`${tdAboveT} nível(is) com Dew Point acima da temperatura.`);
+ const minGap=gaps.length?Math.min(...gaps):null,maxGap=gaps.length?Math.max(...gaps):null;
+ if(maxGap!==null&&maxGap>1000)warnings.push(`Maior espaçamento vertical: ${maxGap.toFixed(0)} m.`);
+ if(p.length>=2&&p[p.length-1].pressao>p[0].pressao)issues.push('A pressão final é maior que a pressão inicial.');
+ return {levels:p.length,altMin:p.length?p[0].altitude:null,altMax:p.length?p[p.length-1].altitude:null,pMin:p.length?p[p.length-1].pressao:null,pMax:p.length?p[0].pressao:null,minGap,maxGap,issues,warnings,ok:issues.length===0};
+}
+function analyzeV4Data(){
+ const q=v4QualityReport();const el=$('v4Quality');if(!el)return;
+ const status=q.ok?'✓ Estrutura básica consistente':'⚠️ Há problemas estruturais';
+ el.textContent=[`STATUS: ${status}`,`Níveis: ${q.levels}`,`Altitude: ${fmt(q.altMin,'m')} → ${fmt(q.altMax,'m')}`,`Pressão: ${fmt(q.pMax,'hPa')} → ${fmt(q.pMin,'hPa')}`,`Menor espaçamento: ${fmt(q.minGap,'m')}`,`Maior espaçamento: ${fmt(q.maxGap,'m')}`,`Problemas: ${q.issues.length?q.issues.join(' | '):'nenhum'}`,`Avisos: ${q.warnings.length?q.warnings.join(' | '):'nenhum'}`].join('\n');
+}
+function updateV4DataSummary(){
+ const d=$('v4DataSummary');if(!d)return;d.replaceChildren();const q=v4QualityReport();const items=[['Níveis',q.levels,''],['Topo',q.altMax,'m'],['Pressão sup.',q.pMax,'hPa'],['Pressão topo',q.pMin,'hPa'],['Maior gap',q.maxGap,'m'],['Qualidade',q.ok?'OK':'ATENÇÃO','']];for(const [a,v,u] of items){const x=document.createElement('div');x.className='metric '+(a==='Qualidade'?(q.ok?'risk-green':'risk-orange'):'');const b=document.createElement('b');b.textContent=typeof v==='number'?fmt(v,u):String(v);const sp=document.createElement('span');sp.textContent=a;x.append(b,sp);d.appendChild(x)}
+}
+function parseCustomPressureLevels(){const raw=$('v4CustomLevels')?.value||'';const vals=[...new Set(raw.split(/[,;\s]+/).map(x=>Number(x)).filter(x=>Number.isFinite(x)&&x>0&&x<=1100))].sort((a,b)=>b-a);if(!vals.length)throw Error('Informe pelo menos um nível entre 0 e 1100 hPa.');return vals;}
+function customPressureLevels(profile=state.perfil){return parseCustomPressureLevels().map(p=>interpolateAtPressure(profile,p)).filter(Boolean)}
+function applyCustomStandardLevels(){if(state.perfil.length<2)return alert('Perfil insuficiente.');try{const requested=parseCustomPressureLevels(),targets=requested.map(p=>interpolateAtPressure(state.perfil,p)).filter(Boolean),merged=[...state.perfil];let added=0;for(const n of targets)if(!merged.some(x=>Math.abs(x.pressao-n.pressao)<0.05)){merged.push(n);added++}if(!added){$('v4LevelsStatus').textContent='Nenhum nível novo disponível dentro da extensão do perfil.';return}state.perfil=cleanProfile(merged);touchProfile();saveLocal();updateStatus();renderProfileList();$('v4LevelsStatus').textContent=`${added} nível(is) adicionado(s): ${targets.map(x=>x.pressao.toFixed(0)+' hPa').join(', ')}.`;updateV4DataSummary();}catch(e){alert('Níveis isobáricos: '+e.message)}}
+function exportCustomLevels(){if(state.perfil.length<2)return alert('Perfil insuficiente.');try{const p=customPressureLevels();if(!p.length)return alert('Nenhum dos níveis informados está dentro do perfil.');downloadV4CSV(p,'MDS_CNATS_V4_niveis_customizados.csv')}catch(e){alert('Exportação: '+e.message)}}
+function downloadV4FullJSON(){if(!state.perfil.length)return alert('Perfil vazio.');const payload={metadata:v4Metadata(),generated_at:new Date().toISOString(),soundingInfo:state.soundingInfo,location:state.location,quality:v4QualityReport(),levels:v4Records(state.perfil),isobaric_levels:standardPressureLevels(state.perfil).map(n=>({...n,...derived(n)}))};downloadBlob(JSON.stringify(payload,null,2),'MDS_CNATS_V4_dataset_completo.json','application/json;charset=utf-8')}
+function openDataTools(){updateV4DataSummary();openModal('dataToolsModal');analyzeV4Data()}
+function renderTable(){
+ const t=$('profileTable');t.replaceChildren();
+ if(!state.perfil.length){const r=document.createElement('tr'),c=document.createElement('td');c.colSpan=11;c.textContent='Nenhum nível cadastrado.';r.appendChild(c);t.appendChild(r);return}
+ sorted().forEach((n,i)=>{
+  const r=document.createElement('tr');
+  const id=document.createElement('td');id.textContent=String(i+1);r.appendChild(id);
+  const fields=[['altitude',0],['pressao',1],['temperatura',1],['dewpoint',1]];
+  for(const [key,dec] of fields){const c=document.createElement('td');const inp=document.createElement('input');inp.className='inline-edit';inp.type='number';inp.step=dec===0?'1':'0.1';inp.value=Number(n[key]).toFixed(dec);inp.addEventListener('change',()=>updateInlineLevel(n,key,inp.value));inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});c.appendChild(inp);r.appendChild(c)}
+  const c1=document.createElement('td');c1.textContent=Number(relativeHumidity(n.temperatura,n.dewpoint)).toFixed(1);r.appendChild(c1);
+  const c2=document.createElement('td');c2.textContent=Number(mixingRatio(n.pressao,n.dewpoint)).toFixed(2);r.appendChild(c2);
+  const c3=document.createElement('td');c3.textContent=Number(potentialTemperature(n.temperatura,n.pressao)).toFixed(2);r.appendChild(c3);
+  for(const [key,dec] of [['direcao',0],['vento',1]]){const c=document.createElement('td');const inp=document.createElement('input');inp.className='inline-edit';inp.type='number';inp.step=dec===0?'1':'0.1';inp.value=Number(n[key]).toFixed(dec);inp.addEventListener('change',()=>updateInlineLevel(n,key,inp.value));inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}});c.appendChild(inp);r.appendChild(c)}
+  const c=document.createElement('td');c.className='profile-edit-actions';const del=document.createElement('button');del.className='danger';del.textContent='EXCLUIR';del.onclick=()=>{if(confirm(`Remover o nível de ${n.altitude.toFixed(0)} m?`)){const idx=state.perfil.indexOf(n);if(idx>=0){state.perfil.splice(idx,1);touchProfile();saveLocal();updateStatus();renderProfileList()}}};c.appendChild(del);r.appendChild(c);t.appendChild(r);
+ });
+}
+function updateInlineLevel(n,key,raw){
+ try{
+   const value=num(raw), old=n[key];
+   const limits={altitude:[0,49999],pressao:[0.001,1100],temperatura:[-120,70],dewpoint:[-150,60],direcao:[0,359.999],vento:[0,Infinity]};
+   const lim=limits[key];if(!lim||value<lim[0]||value>lim[1])throw Error('Valor fora do intervalo permitido.');
+   n[key]=key==='direcao'?value%360:value;
+   const candidate=state.perfil.map(x=>x===n?n:{...x});
+   if(candidate.some(x=>x.dewpoint>x.temperatura+0.001))throw Error('Dew Point não pode exceder a temperatura.');
+   validateProfileLogic(candidate);
+   touchProfile();saveLocal();updateStatus();renderProfileList();
+ }catch(e){
+   alert('Edição não aplicada: '+e.message);
+   renderTable();
+ }
+}
+function renderProfileList(){const d=$('profileList');d.replaceChildren();if(!state.perfil.length){d.textContent='Nenhum nível cadastrado.';return}sorted().forEach((n,i)=>{const el=document.createElement('div');el.className='badge';el.textContent=`${i+1}: ${n.altitude.toFixed(0)}m | ${n.pressao.toFixed(1)}hPa | ${n.temperatura.toFixed(1)}°C | Td ${n.dewpoint.toFixed(1)}°C | ${n.direcao.toFixed(0)}°/${n.vento.toFixed(1)}kt`;d.appendChild(el)})}
+function showProfile(){renderProfileList();openModal('profileModal')}
+function setFieldError(id,message=''){const input=$(id),err=$('err_'+id);if(!input||!err)return;input.classList.toggle('input-invalid',!!message);err.textContent=message;err.classList.toggle('show',!!message)}
+function clearLevelErrors(){['f_alt','f_p','f_t','f_td','f_d','f_v'].forEach(id=>setFieldError(id,''));const e=$('levelFormError');if(e){e.textContent='';e.classList.remove('show')}}
+function validateProfileLogic(profile){const p=[...profile].sort((a,b)=>a.altitude-b.altitude);for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i];if(Math.abs(a.altitude-b.altitude)<0.5)continue;if(Math.abs(a.pressao-b.pressao)<0.05)throw Error(`Pressões duplicadas: ${a.pressao.toFixed(2)} e ${b.pressao.toFixed(2)} hPa.`);if(b.pressao>=a.pressao)throw Error(`Pressão inválida entre ${a.altitude.toFixed(0)} m e ${b.altitude.toFixed(0)} m: a pressão deve diminuir com a altitude.`)}return true}
+function collectLevel(){clearLevelErrors();const ids=['f_alt','f_p','f_t','f_td','f_d','f_v'],labels={f_alt:'Altitude',f_p:'Pressão',f_t:'Temperatura',f_td:'Dew Point',f_d:'Direção',f_v:'Vento'},vals={};let ok=true;for(const id of ids){try{const raw=$(id).value.trim();if(raw==='')throw Error('Campo obrigatório.');vals[id]=num(raw)}catch(e){setFieldError(id,`${labels[id]}: ${e.message}`);ok=false}}if(!ok)return null;const n={altitude:vals.f_alt,pressao:vals.f_p,temperatura:vals.f_t,dewpoint:vals.f_td,direcao:vals.f_d%360,vento:vals.f_v};if(n.altitude<0||n.altitude>=50000){setFieldError('f_alt','Use altitude entre 0 e 49.999 m.');ok=false}if(n.pressao<=0||n.pressao>1100){setFieldError('f_p','Use pressão entre 0 e 1100 hPa.');ok=false}if(n.temperatura<-120||n.temperatura>70){setFieldError('f_t','Temperatura fora do intervalo permitido (-120 a 70 °C).');ok=false}if(n.dewpoint<-150||n.dewpoint>60){setFieldError('f_td','Dew Point fora do intervalo permitido (-150 a 60 °C).');ok=false}if(n.dewpoint>n.temperatura){setFieldError('f_td','Dew Point não pode ser maior que a temperatura.');ok=false}if(n.vento<0){setFieldError('f_v','O vento não pode ser negativo.');ok=false}if(vals.f_d<0||vals.f_d>=360){setFieldError('f_d','Direção deve estar entre 0 e 359,9°.');ok=false}return ok?n:null}
+function addLevel(){const n=collectLevel();if(!n)return;const sameAlt=state.perfil.find(x=>Math.abs(x.altitude-n.altitude)<0.5);if(sameAlt){if(!confirm(`Já existe um nível próximo de ${n.altitude.toFixed(0)} m. Substituir?`))return;state.perfil=state.perfil.filter(x=>x!==sameAlt)}const sameP=state.perfil.find(x=>Math.abs(x.pressao-n.pressao)<0.05);if(sameP){setFieldError('f_p',`Já existe um nível com pressão ${sameP.pressao.toFixed(2)} hPa.`);return}try{validateProfileLogic([...state.perfil,n])}catch(e){$('levelFormError').textContent=e.message;$('levelFormError').classList.add('show');setFieldError('f_p','A pressão precisa diminuir conforme a altitude aumenta.');return}state.perfil=[...state.perfil,n];touchProfile();saveLocal();updateStatus();renderProfileList();document.querySelectorAll('#levelModal input').forEach(el=>{if(el.id==='f_d'||el.id==='f_v')el.value='0';else el.value=''});clearLevelErrors();closeModal('levelModal')}
+function removeSelectedLevel(){if(!state.perfil.length)return alert('Perfil vazio.');const list=sorted();const s=prompt('Digite a altitude do nível que deseja remover:');if(s===null)return;const z=num(s);const i=state.perfil.findIndex(n=>Math.abs(n.altitude-z)<.001);if(i<0)return alert('Nível não encontrado.');if(confirm(`Remover ${z} m?`)){state.perfil.splice(i,1);state.soundingInfo='';touchProfile();saveLocal();updateStatus();renderProfileList()}}
+function clearProfile(){if(!state.perfil.length)return;if(confirm('Apagar todos os níveis?')){state.perfil=[];state.soundingInfo='';touchProfile();saveLocal();updateStatus();renderProfileList()}}
+
+function lcl(t,td){return Math.max(0,125*(t-td))}
+function interp(a,b,f){return a+(b-a)*f}
+function idir(a,b,f){return (a+(((b-a+180)%360)-180)*f)%360}
+function uv(d,v){const r=Number(d)*Math.PI/180;const s=Number(v);return[-s*Math.sin(r),-s*Math.cos(r)]}
+function uvMs(d,vKt){const [u,v]=uv(d,vKt);return[u*0.514444,v*0.514444]}
+function meanWind(layer=6000){const p=sorted(),z0=p[0]?.altitude,top=z0+layer;if(!p.length||!at(top))return null;const ns=p.filter(n=>n.altitude>=z0&&n.altitude<=top);if(!ns.some(n=>Math.abs(n.altitude-z0)<.001))ns.unshift(p[0]);if(!ns.some(n=>Math.abs(n.altitude-top)<.001))ns.push(at(top));ns.sort((a,b)=>a.altitude-b.altitude);let su=0,sv=0,h=0;for(let i=0;i<ns.length-1;i++){const a=ns[i],b=ns[i+1],dz=b.altitude-a.altitude;const [ua,va]=uvMs(a.direcao,a.vento),[ub,vb]=uvMs(b.direcao,b.vento);su+=0.5*(ua+ub)*dz;sv+=0.5*(va+vb)*dz;h+=dz}return h>0?{u:su/h,v:sv/h}:null}
+function bunkersStormMotion(layer=6000){const p=sorted(),z0=p[0]?.altitude;if(!p.length||!at(z0+layer))return null;const bottom=at(z0),top=at(z0+layer),[ub,vb]=uvMs(bottom.direcao,bottom.vento),[ut,vt]=uvMs(top.direcao,top.vento);const mean=meanWind(layer);if(!mean)return null;const du=ut-ub,dv=vt-vb,mag=Math.hypot(du,dv);if(mag<0.1)return {right:{u:mean.u,v:mean.v},left:{u:mean.u,v:mean.v},mean};const right={u:mean.u+7.5*(dv/mag),v:mean.v-7.5*(du/mag)};const left={u:mean.u-7.5*(dv/mag),v:mean.v+7.5*(du/mag)};return{mean,right,left};}
+function at(z){const p=sorted();if(!p.length||z<p[0].altitude||z>p[p.length-1].altitude)return null;for(const n of p)if(Math.abs(n.altitude-z)<.001)return {...n};for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(a.altitude<=z&&z<=b.altitude){const f=b.altitude!==a.altitude?(z-a.altitude)/(b.altitude-a.altitude):0;return{altitude:z,pressao:interp(a.pressao,b.pressao,f),temperatura:interp(a.temperatura,b.temperatura,f),dewpoint:interp(a.dewpoint,b.dewpoint,f),direcao:idir(a.direcao,b.direcao,f),vento:interp(a.vento,b.vento,f)}}}return null}
+function atPressure(q){const p=[...state.perfil].sort((a,b)=>b.pressao-a.pressao);if(!p.length||q>p[0].pressao||q<p[p.length-1].pressao)return null;for(const n of p)if(Math.abs(n.pressao-q)<.01)return {...n};for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(a.pressao>=q&&q>=b.pressao){const den=b.pressao-a.pressao,f=den?(q-a.pressao)/den:0;return{altitude:interp(a.altitude,b.altitude,f),pressao:q,temperatura:interp(a.temperatura,b.temperatura,f),dewpoint:interp(a.dewpoint,b.dewpoint,f),direcao:idir(a.direcao,b.direcao,f),vento:interp(a.vento,b.vento,f)}}}return null}
+function resampleProfile(step=100){const p=sorted();if(p.length<2)return[];step=Number(step);const z0=p[0].altitude,z1=p[p.length-1].altitude;if(!Number.isFinite(step)||step<=0||!Number.isFinite(z0)||!Number.isFinite(z1)||z1<=z0)return[];const zs=[];let z=z0,guard=0,max=Math.ceil((z1-z0)/step)+2;while(z<z1){zs.push(z);const nz=z+step;if(!Number.isFinite(nz)||nz<=z)return[];z=nz;if(++guard>max)return[]}zs.push(z1);return zs.map(at).filter(Boolean)}
+function saturationVaporPressure(td){return 6.112*Math.exp(17.67*td/(td+243.5))}
+function mixingRatio(p,td){if(p<=0)return 0;const e=Math.min(saturationVaporPressure(td),p*.99);return .622*e/Math.max(1e-6,p-e)}
+function virtualTemperature(t,p,td=null,w=null){if(w===null)w=mixingRatio(p,td??t);return(t+273.15)*(1+.61*w)}
+function parcelTemperature(z,startZ,startT,startTd){const la=lcl(startT,startTd),zl=startZ+la;if(z<=zl)return startT-.0098*(z-startZ);return startT-.0098*la-.006*(z-zl)}
+function parcelVirtualTemperature(z,env,startZ,startT,startTd){const tp=parcelTemperature(z,startZ,startT,startTd),zl=startZ+lcl(startT,startTd),w=z<=zl?mixingRatio(env.pressao,startTd):mixingRatio(env.pressao,tp);return(tp+273.15)*(1+.61*w)}
+function parcelBuoyancy(env,startZ,startT,startTd){const tvp=parcelVirtualTemperature(env.altitude,env,startZ,startT,startTd),tve=virtualTemperature(env.temperatura,env.pressao,env.dewpoint);return 9.80665*(tvp-tve)/Math.max(1,tve)}
+function parcelPath(startZ,startT,startTd,topZ=null,step=100){const p=sorted();if(p.length<2)return null;step=Number(step);if(!Number.isFinite(step)||step<=0)return null;const zmax=topZ===null?p[p.length-1].altitude:Math.min(topZ,p[p.length-1].altitude);if(zmax<=startZ)return null;const points=[];let z=startZ,guard=0,max=Math.ceil((zmax-startZ)/step)+2;while(z<zmax){const env=at(z);if(env)points.push({altitude:z,pressao:env.pressao,temperatura:parcelTemperature(z,startZ,startT,startTd),buoyancy:parcelBuoyancy(env,startZ,startT,startTd)});const nz=z+step;if(!Number.isFinite(nz)||nz<=z||++guard>max)return null;z=nz}const env=at(zmax);if(env)points.push({altitude:zmax,pressao:env.pressao,temperatura:parcelTemperature(zmax,startZ,startT,startTd),buoyancy:parcelBuoyancy(env,startZ,startT,startTd)});let lfc=null,el=null;for(let i=0;i<points.length-1;i++){const a=points[i],b=points[i+1];if(lfc===null&&a.buoyancy<=0&&b.buoyancy>0){const den=a.buoyancy-b.buoyancy,f=den?a.buoyancy/den:0;lfc=a.altitude+f*(b.altitude-a.altitude)}if(lfc!==null&&a.buoyancy>=0&&b.buoyancy<0){const den=a.buoyancy-b.buoyancy,f=den?a.buoyancy/den:0;el=a.altitude+f*(b.altitude-a.altitude)}}return{points,lcl:startZ+lcl(startT,startTd),lfc,el}}
+function capeForParcel(startZ,startT,startTd,profile=null){const p=profile||resampleProfile(100);if(p.length<2)return null;const path=parcelPath(startZ,startT,startTd,p[p.length-1].altitude,100);if(!path)return null;let cape=0,cin=0;for(let i=0;i<path.points.length-1;i++){const a=path.points[i],b=path.points[i+1],e=.5*(a.buoyancy+b.buoyancy)*(b.altitude-a.altitude);if(e>0)cape+=e;else cin+=e}return{cape:Math.max(0,cape),cin,lcl:path.lcl-startZ,lfc:path.lfc,el:path.el}}
+function lowest100(p){const x=[...p].sort((a,b)=>b.pressao-a.pressao),target=x[0].pressao-100,s=x.filter(n=>n.pressao>=target);return s.length<2?x.slice(0,Math.min(3,x.length)):s}
+function thetaEProxy(n){const w=mixingRatio(n.pressao,n.dewpoint),theta=(n.temperatura+273.15)*Math.pow(1000/n.pressao,.286);return theta*Math.exp(2.5e6*w/(1004*(n.temperatura+273.15)))}
+function capeMetrics(){
+if(state.perfil.length<2)return null;
+if(state.capeCache&&state.capeCache.version===state.profileVersion)return state.capeCache.value;
+const p=resampleProfile(100);if(p.length<2)return null;
+const s=sorted()[0],surface=capeForParcel(s.altitude,s.temperatura,s.dewpoint,p),low=lowest100(state.perfil),mlt=low.reduce((a,n)=>a+n.temperatura,0)/low.length,mltd=low.reduce((a,n)=>a+n.dewpoint,0)/low.length,ml=capeForParcel(s.altitude,mlt,mltd,p);
+let mu=null,src=null;
+for(const n of [...state.perfil].sort((a,b)=>thetaEProxy(b)-thetaEProxy(a))){const r=capeForParcel(n.altitude,n.temperatura,n.dewpoint,p);if(r&&(!mu||r.cape>mu.cape)){mu=r;src=n}}
+const value={surface,mlcape:ml?.cape??null,mlcin:ml?.cin??null,mllcl:ml?.lcl??null,ml_lfc:ml?.lfc??null,ml_el:ml?.el??null,ml_t:mlt,ml_td:mltd,mucape:mu?.cape??null,mucin:mu?.cin??null,mulcl:mu?.lcl??null,mu_lfc:mu?.lfc??null,mu_el:mu?.el??null,mu_source:src,resampled_levels:p.length};
+state.capeCache={version:state.profileVersion,value};return value;
+}
+function liftedIndex(){if(state.perfil.length<2)return null;if(state.indexCache?.version===state.profileVersion&&state.indexCache.li!==undefined)return state.indexCache.li;const s=sorted()[0],env=atPressure(500),v=!env?null:env.temperatura-parcelTemperature(env.altitude,s.altitude,s.temperatura,s.dewpoint);state.indexCache={version:state.profileVersion,li:v,show:state.indexCache?.show,k:state.indexCache?.k};return v}
+function showalterIndex(){if(state.perfil.length<2)return null;if(state.indexCache?.version===state.profileVersion&&state.indexCache.show!==undefined)return state.indexCache.show;const a=atPressure(850),b=atPressure(500),v=(!a||!b)?null:b.temperatura-parcelTemperature(b.altitude,a.altitude,a.temperatura,a.dewpoint);state.indexCache={version:state.profileVersion,li:state.indexCache?.li,show:v,k:state.indexCache?.k};return v}
+function kIndex(){if(state.perfil.length<2)return null;if(state.indexCache?.version===state.profileVersion&&state.indexCache.k!==undefined)return state.indexCache.k;const a=atPressure(850),b=atPressure(700),c=atPressure(500),v=(!a||!b||!c)?null:a.temperatura-c.temperatura+a.dewpoint-(b.temperatura-b.dewpoint);state.indexCache={version:state.profileVersion,li:state.indexCache?.li,show:state.indexCache?.show,k:v};return v}
+function shear(layer){if(state.perfil.length<2)return null;const p=sorted(),a=p[0],b=at(a.altitude+layer);if(!b)return null;const[u1,v1]=uv(a.direcao,a.vento),[u2,v2]=uv(b.direcao,b.vento);return Math.hypot(u2-u1,v2-v1)}
+function srh(layer,storm='bunkers-right'){if(state.perfil.length<2)return null;const p=sorted(),z=p[0].altitude,top=z+layer,b=at(top);if(!b)return null;let motion={u:0,v:0};if(storm==='bunkers-right'){const bm=bunkersStormMotion(layer);if(!bm)return null;motion=bm.right}else if(storm==='bunkers-left'){const bm=bunkersStormMotion(layer);if(!bm)return null;motion=bm.left}else if(storm&&Number.isFinite(storm.u)&&Number.isFinite(storm.v)){motion=storm}const ns=p.filter(n=>n.altitude>=z&&n.altitude<=top);if(!ns.some(n=>Math.abs(n.altitude-z)<.001))ns.unshift(p[0]);if(!ns.some(n=>Math.abs(n.altitude-top)<.001))ns.push(b);ns.sort((a,b)=>a.altitude-b.altitude);let s=0;for(let i=0;i<ns.length-1;i++){const a=ns[i],b2=ns[i+1],[ua0,va0]=uvMs(a.direcao,a.vento),[ub0,vb0]=uvMs(b2.direcao,b2.vento);const ua=ua0-motion.u,va=va0-motion.v,ub=ub0-motion.u,vb=vb0-motion.v;s+=ua*vb-va*ub}return s}
+
+
+function showThermo(){if(state.perfil.length<2)return alert('Adicione pelo menos dois níveis ao perfil.');const r=capeMetrics(),s=sorted()[0];const lines=[];lines.push('METEO DATA SYSTEM V4.0','='.repeat(52));if(state.soundingInfo)lines.push('Sondagem: '+state.soundingInfo);lines.push(locationForReports(),'-'.repeat(52));const line=(a,v,u)=>lines.push(`${a.padEnd(25)} ${fmt(v).padStart(10)} ${u||''}`);lines.push('SUPERFÍCIE','-'.repeat(52));line('Temperatura',s.temperatura,'°C');line('Dew Point',s.dewpoint,'°C');line('SBCAPE',r.surface.cape,'J/kg');line('SBCIN',r.surface.cin,'J/kg');line('SBLCL',r.surface.lcl,'m');line('SBLFC',r.surface.lfc,'m');line('SBEL',r.surface.el,'m');lines.push('','PARCELA MÉDIA (ML)','-'.repeat(52));line('MLCAPE',r.mlcape,'J/kg');line('MLCIN',r.mlcin,'J/kg');line('MLLCL',r.mllcl,'m');line('MLLFC',r.ml_lfc,'m');line('MLEL',r.ml_el,'m');lines.push('','PARCELA MAIS INSTÁVEL (MU)','-'.repeat(52));line('MUCAPE',r.mucape,'J/kg');line('MUCIN',r.mucin,'J/kg');line('MULCL',r.mulcl,'m');line('MULFC',r.mu_lfc,'m');line('MUEL',r.mu_el,'m');if(r.mu_source)line('MU origem',r.mu_source.altitude,'m');lines.push('','ÍNDICES DE ESTABILIDADE','-'.repeat(52));line('Lifted Index',liftedIndex(),'K');line('Showalter Index',showalterIndex(),'K');line('K Index',kIndex(),'K');lines.push('','CINEMÁTICA','-'.repeat(52));line('Shear 0-1 km',shear(1000),'kt');line('Shear 0-3 km',shear(3000),'kt');line('Shear 0-6 km',shear(6000),'kt');line('SRH 0-1 km',srh(1000),'m²/s²');line('SRH 0-3 km',srh(3000),'m²/s²');const bm=bunkersStormMotion(6000);if(bm){line('Bunkers Right U',windKt(bm.right.u),'kt');line('Bunkers Right V',windKt(bm.right.v),'kt')}lines.push('','OBSERVAÇÕES','-'.repeat(52),'A parcela e os índices são aproximações educacionais.');$('thermoText').textContent=lines.join('\n');openModal('thermoModal')}
+
+function cleanProfile(profile){const valid=[];for(const n of (Array.isArray(profile)?profile:[])){try{const z=Number(n.altitude),p=Number(n.pressao),t=Number(n.temperatura),td=Number(n.dewpoint),d=Number(n.direcao??0)%360,v=Math.max(0,Number(n.vento??0));if(!Number.isFinite(z)||z<0||z>=50000||!Number.isFinite(p)||p<1||p>1100||!Number.isFinite(t)||t<-120||t>70||!Number.isFinite(td)||td<-150||td>60)continue;valid.push({altitude:z,pressao:p,temperatura:t,dewpoint:td,direcao:Number.isFinite(d)?d:0,vento:Number.isFinite(v)?v:0})}catch(e){}}valid.sort((a,b)=>a.altitude-b.altitude);const u=[];for(const n of valid){if(u.length&&Math.abs(u[u.length-1].altitude-n.altitude)<.5){u[u.length-1]=n;continue}if(u.length&&Math.abs(u[u.length-1].pressao-n.pressao)<.05)continue;u.push(n)}for(let i=1;i<u.length;i++){if(u[i].pressao>=u[i-1].pressao)throw Error(`Perfil inválido: a pressão deve diminuir com a altitude (${u[i-1].altitude.toFixed(0)} m: ${u[i-1].pressao.toFixed(1)} hPa → ${u[i].altitude.toFixed(0)} m: ${u[i].pressao.toFixed(1)} hPa).`) }return u}
+function parseGeneric(raw){const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));if(!lines.length)return[];let delim=',';if(lines[0].includes('\t'))delim='\t';else if(lines[0].includes(';'))delim=';';else if(!lines[0].includes(','))delim=null;const rows=delim?lines.map(x=>x.split(delim).map(y=>y.trim())):lines.map(x=>x.split(/\s+/));if(rows.length<2)return[];const norm=x=>String(x).toLowerCase().replace(/[\s_-]/g,'');const headers=rows[0].map(norm);const find=names=>{for(const n of names){const i=headers.indexOf(norm(n));if(i>=0)return i}return null};let ai=find(['altitude','altitudem','height','geopotentialheight','z','alt']),pi=find(['pressao','pressão','pressure','p','hpa','pressao_hpa']),ti=find(['temperatura','temperature','temp','t','temperatura_c']),di=find(['dewpoint','dew point','td','dewpointtemperature','dewpoint_c']),diri=find(['direcao','direção','winddirection','winddir','dir','direcao_deg']),viMs=find(['vento_ms','wind_ms','windspeedms','wind_speed_ms']),viKt=find(['vento_nos','vento','wind','windspeed','wind speed','speed','vento_kt']),viKmh=find(['vento_kmh','wind_kmh','windspeedkmh']);let start=1;if([ai,pi,ti,di].some(x=>x===null)){ai=0;pi=1;ti=2;di=3;diri=4;viKt=5;viMs=null;viKmh=null;start=0}const out=[];for(const row of rows.slice(start)){try{if(row.length<=Math.max(ai,pi,ti,di))continue;let wind=0;if(viMs!==null&&row.length>viMs)wind=windKt(num(row[viMs]));else if(viKmh!==null&&row.length>viKmh)wind=num(row[viKmh])*0.5399568;else if(viKt!==null&&row.length>viKt)wind=num(row[viKt]);out.push({altitude:num(row[ai]),pressao:num(row[pi]),temperatura:num(row[ti]),dewpoint:num(row[di]),direcao:diri!==null&&row.length>diri?num(row[diri])%360:0,vento:wind})}catch(e){}}return out}
+function parseGenericSounding(raw){return parseGeneric(raw)}
+function importFile(file){if(!file)return;loading(true,'Lendo arquivo de sondagem V4...');const r=new FileReader();r.onload=()=>{try{let p=[],info='arquivo local';const text=String(r.result||'');if(/\.json$/i.test(file.name)){const obj=JSON.parse(text);if(Array.isArray(obj))p=cleanProfile(obj);else{const rawLevels=obj.levels||obj.perfil||[];const normalized=rawLevels.map(n=>({...n,altitude:n.altitude??n.altitude_m,pressao:n.pressao??n.pressao_hpa,temperatura:n.temperatura??n.temperatura_c,dewpoint:n.dewpoint??n.dewpoint_c,direcao:n.direcao??n.direcao_deg,vento:n.vento??(Number.isFinite(Number(n.vento_nos))?Number(n.vento_nos):Number.isFinite(Number(n.vento_ms))?windKt(Number(n.vento_ms)):Number.isFinite(Number(n.vento_kmh))?Number(n.vento_kmh)*0.5399568:0)}));p=cleanProfile(normalized);info=obj.soundingInfo||`JSON V4 • ${file.name}`;if(obj.location)state.location=obj.location}}else p=cleanProfile(parseGeneric(text));validateProfileLogic(p);if(p.length<2)throw Error('Não foram encontrados pelo menos dois níveis válidos.');state.perfil=p;state.soundingInfo=info;touchProfile();saveLocal();updateStatus();renderProfileList();closeModal('soundingModal');alert(`Sondagem importada com ${p.length} níveis.`)}catch(e){alert('Importação V4:\n'+e.message)}finally{loading(false)}};r.onerror=()=>{loading(false);alert('Não foi possível ler o arquivo.')};r.readAsText(file)}
+async function fetchUrlText(url){let timer=null;const direct=async()=>{const c=new AbortController();timer=setTimeout(()=>c.abort(),25000);try{const res=await fetch(url,{signal:c.signal,headers:{'Accept':'text/plain'}});if(!res.ok)throw Error(`Servidor respondeu HTTP ${res.status}.`);return await res.text()}finally{clearTimeout(timer)}};try{return await direct()}catch(e){if(e.name==='AbortError')throw Object.assign(Error('Falha na conexão com a internet: tempo limite excedido.'),{code:'NETWORK_TIMEOUT'});try{showNetworkStatus('Acesso direto bloqueado/indisponível. Tentando fallback público CORS…','info');const proxy='https://api.allorigins.win/raw?url='+encodeURIComponent(url);const c=new AbortController();timer=setTimeout(()=>c.abort(),30000);const res=await fetch(proxy,{signal:c.signal});if(!res.ok)throw Error(`Fallback respondeu HTTP ${res.status}.`);const text=await res.text();if(!text.trim())throw Error('Fallback retornou conteúdo vazio.');return text}catch(proxyErr){if(proxyErr.name==='AbortError')throw Object.assign(Error('Tempo limite no acesso direto e no fallback público.'),{code:'NETWORK_TIMEOUT'});throw Object.assign(Error('A NOAA não pôde ser acessada diretamente e o fallback público também falhou. Importe um CSV/TXT local para continuar.'),{code:'CORS_OR_NETWORK',cause:proxyErr})}finally{clearTimeout(timer)}}}
+function showNetworkStatus(message,kind='info'){$('networkStatus').textContent=message;$('networkStatus').style.color=kind==='error'?'#ff8f8f':kind==='ok'?'#9ef01a':'var(--muted)'}
+function parseIGRA(lines){const out=[];for(const line of lines){if(!line.trim()||line.startsWith('#'))continue;try{let p=Number(line.slice(12,18).trim()),z=Number(line.slice(18,24).trim()),t=Number(line.slice(24,30).trim()),dd=Number(line.slice(36,42).trim()),wd=Number(line.slice(42,48).trim()),ws=Number(line.slice(48,54).trim());if(!Number.isFinite(p)||!Number.isFinite(z)||!Number.isFinite(t))throw Error();if(p>2000)p/=100;if(Math.abs(t)>150)t/=10;if(Math.abs(dd)>150)dd/=10;if(Math.abs(ws)>150)ws/=10;if(p<=0||p>1100||z<-500||t<-120||t>70||dd<-90000)throw Error();out.push({altitude:z,pressao:p,temperatura:t,dewpoint:t-dd,direcao:wd>=0&&wd<=360?wd%360:0,vento:Math.max(0,ws*1.943844492)})}catch(e){try{const f=line.trim().split(/\s+/);if(f.length<9)continue;let p=Number(f[2]),z=Number(f[3]),t=Number(f[4]),dd=Number(f[6]),wd=Number(f[7]),ws=Number(f[8]);if(p>2000)p/=100;if(Math.abs(t)>150)t/=10;if(Math.abs(dd)>150)dd/=10;if(Math.abs(ws)>150)ws/=10;if(p<=0||p>1100||z<-500)continue;out.push({altitude:z,pressao:p,temperatura:t,dewpoint:t-dd,direcao:wd%360,vento:Math.max(0,ws*1.943844492)})}catch(_){}}}return out}
+async function fetchIGRA(station,year,month,day,hour){const raw=await fetchUrlText(NOAA_BASE+encodeURIComponent(station)+'-y2d.txt');const lines=raw.split(/\r?\n/);for(let i=0;i<lines.length;i++){const line=lines[i];if(!line.startsWith('#'))continue;const a=line.trim().split(/\s+/);if(a.length<6)continue;const y=Number(a[1]),mo=Number(a[2]),da=Number(a[3]),hr=Number(a[4]),nlev=Number(a[5]);if(y!==year||mo!==month||da!==day||hr!==hour)continue;const p=parseIGRA(lines.slice(i+1,i+1+nlev));if(p.length>=2)return{profile:cleanProfile(p),info:`NOAA/NCEI IGRA • ${station} • ${String(year).padStart(4,'0')}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')} ${String(hour).padStart(2,'0')}Z`};i+=nlev}throw Object.assign(Error('Sondagem não encontrada para essa estação/data/hora.'),{code:'SOUNDING_NOT_FOUND'})}
+async function downloadIGRA(){const station=$('station').value.trim().toUpperCase(),date=$('sdate').value,hour=Number($('shour').value);if(station.length!==11)return alert('O ID IGRA normalmente possui 11 caracteres.');if(!date)return alert('Escolha a data.');const [y,m,d]=date.split('-').map(Number);try{showNetworkStatus('Conectando à NOAA…','info');loading(true,'Baixando sondagem NOAA / IGRA...');const r=await fetchIGRA(station,y,m,d,hour);if(r.profile.length<2)throw Error('Níveis insuficientes.');state.perfil=r.profile;state.soundingInfo=r.info;touchProfile();saveLocal();updateStatus();renderProfileList();closeModal('soundingModal');showNetworkStatus(`Conexão concluída: ${r.profile.length} níveis carregados.`,'ok');alert(`Sondagem carregada com ${r.profile.length} níveis.`);if(confirm('Abrir o Skew-T automaticamente?'))showSkewT()}catch(e){const extra=e.code==='CORS_OR_NETWORK'?'\n\nO navegador pode estar bloqueando CORS. Requisições NOAA feitas diretamente de origem local (origin: null) podem exigir um proxy CORS ou servidor web.':'';showNetworkStatus(e.message+extra,'error');alert('NOAA / IGRA\n\n'+e.message+extra+'\n\nVerifique internet, estação, data e permissões do navegador.')}finally{loading(false)}}
+async function downloadStations(){try{loading(true,'Baixando lista de estações NOAA / IGRA...');const raw=await fetchUrlText(NOAA_STATIONS);downloadBlob(raw,'igra2-station-list.txt','text/plain;charset=utf-8');alert('Lista de estações baixada.')}catch(e){alert('NOAA / IGRA\n\n'+e.message)}finally{loading(false)}}
+function downloadBlob(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadExampleCSV(){const csv='altitude,pressao,temperatura,dewpoint,direcao,vento\\n0,1013,25,20,180,10\\n500,954,22,17,190,14\\n1000,899,19,14,200,18\\n1500,845,16,11,210,22\\n2000,795,13,8,220,26\\n3000,701,7,2,230,31\\n4000,616,1,-5,240,36\\n5000,540,-5,-12,245,42\\n6000,472,-12,-20,250,45';downloadBlob(csv,'MDS_CNATS_exemplo_sondagem.csv','text/csv;charset=utf-8')}
+
+
+
+function locationText(loc=state.location){
+  if(!loc)return 'Nenhuma localização definida.';
+  const lat=Number(loc.lat),lon=Number(loc.lon);
+  const latTxt=`${Math.abs(lat).toFixed(6)}° ${lat>=0?'N':'S'}`;
+  const lonTxt=`${Math.abs(lon).toFixed(6)}° ${lon>=0?'E':'W'}`;
+  const alt=Number.isFinite(Number(loc.alt))?` • Altitude ${Number(loc.alt).toFixed(1)} m`:'';
+  const acc=Number.isFinite(Number(loc.accuracy))?` • precisão GPS ±${Number(loc.accuracy).toFixed(0)} m`:'';
+  return `${loc.name?loc.name+' • ':''}${latTxt}, ${lonTxt}${alt}${acc}`;
+}
+function openLocation(){
+  const l=state.location;
+  $('locLat').value=l?.lat??'';
+  $('locLon').value=l?.lon??'';
+  $('locAlt').value=Number.isFinite(Number(l?.alt))?l.alt:'';
+  $('locName').value=l?.name||'';
+  $('locationStatus').textContent='';
+  $('locationInfo').textContent=locationText(l);
+  openModal('locationModal');
+}
+function setLocationStatus(msg,kind='info'){
+  const el=$('locationStatus');
+  if(!el)return;
+  el.textContent=msg;
+  el.style.color=kind==='error'?'#ff8f8f':kind==='ok'?'#9ef01a':'var(--muted)';
+}
+function normalizeLocation(lat,lon,alt,name,accuracy=null){
+  lat=Number(lat);lon=Number(lon);
+  if(!Number.isFinite(lat)||lat<-90||lat>90)throw Error('Latitude deve estar entre -90 e 90°.'); 
+  if(!Number.isFinite(lon)||lon<-180||lon>180)throw Error('Longitude deve estar entre -180 e 180°.');
+  alt=String(alt??'').trim()===''?null:Number(alt);
+  if(alt!==null&&(!Number.isFinite(alt)||alt<-500||alt>10000))throw Error('Altitude deve estar entre -500 e 10.000 m.');
+  return {lat,lon,alt,name:String(name||'').trim().slice(0,120),accuracy:Number.isFinite(Number(accuracy))?Number(accuracy):null};
+}
+function saveLocationFromForm(){
+  try{
+    state.location=normalizeLocation($('locLat').value,$('locLon').value,$('locAlt').value,$('locName').value);
+    saveLocal();
+    $('locationInfo').textContent=locationText();
+    setLocationStatus('Localização salva neste dispositivo.','ok');
+    updateStatus();
+  }catch(e){setLocationStatus(e.message,'error')}
+}
+function clearLocation(){
+  state.location=null;
+  saveLocal();
+  $('locLat').value='';$('locLon').value='';$('locAlt').value='';$('locName').value='';
+  $('locationInfo').textContent='Nenhuma localização definida.';
+  setLocationStatus('Localização removida.','ok');
+  updateStatus();
+}
+function getCurrentLocation(){
+  if(!('geolocation' in navigator))return setLocationStatus('Este navegador não disponibiliza geolocalização.','error');
+  setLocationStatus('Solicitando permissão de localização…');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      try{
+        state.location=normalizeLocation(pos.coords.latitude,pos.coords.longitude,
+          Number.isFinite(pos.coords.altitude)?pos.coords.altitude:null,
+          $('locName').value,
+          pos.coords.accuracy);
+        $('locLat').value=state.location.lat.toFixed(6);
+        $('locLon').value=state.location.lon.toFixed(6);
+        $('locAlt').value=Number.isFinite(Number(state.location.alt))?Number(state.location.alt).toFixed(1):'';
+        $('locationInfo').textContent=locationText();
+        saveLocal();updateStatus();
+        setLocationStatus('GPS obtido e salvo com sucesso.','ok');
+      }catch(e){setLocationStatus(e.message,'error')}
+    },
+    err=>{
+      const messages={
+        1:'Permissão de localização negada. Autorize o acesso à localização nas configurações do navegador.',
+        2:'Não foi possível determinar sua posição. Verifique o GPS/localização do aparelho.',
+        3:'Tempo limite ao obter a localização. Tente novamente.'
+      };
+      setLocationStatus(messages[err.code]||'Falha ao obter localização.','error');
+    },
+    {enableHighAccuracy:true,timeout:15000,maximumAge:30000}
+  );
+}
+function openLocationMap(){
+  if(!state.location)return alert('Defina uma localização primeiro.');
+  const lat=encodeURIComponent(state.location.lat),lon=encodeURIComponent(state.location.lon);
+  window.open(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=14&layers=Y`,'_blank','noopener');
+}
+async function copyLocation(){
+  if(!state.location)return alert('Defina uma localização primeiro.');
+  const txt=`${state.location.lat.toFixed(6)}, ${state.location.lon.toFixed(6)}${Number.isFinite(Number(state.location.alt))?` • ${Number(state.location.alt).toFixed(1)} m`:''}`;
+  try{await navigator.clipboard.writeText(txt);alert('Coordenadas copiadas.')}
+  catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');alert('Coordenadas copiadas.')}catch(_){alert(txt)}ta.remove()}
+}
+function locationForReports(){
+  return state.location?`Localização: ${locationText(state.location)}`:'Localização: não informada';
+}
+
+function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';document.documentElement.classList.toggle('light',state.theme==='light');localStorage.setItem('MDS_V4_1_THEME',state.theme);if($('skewModal').classList.contains('active'))drawSkewT();if($('hodoModal').classList.contains('active'))drawHodograph()}
+function metricRisk(value,thresholds,invert=false){
+ if(value===null||value===undefined||!Number.isFinite(Number(value)))return 'risk-green';
+ const v=Number(value);
+ if(!invert)return v<thresholds[0]?'risk-green':v<thresholds[1]?'risk-yellow':v<thresholds[2]?'risk-orange':'risk-red';
+ return v>thresholds[0]?'risk-green':v>thresholds[1]?'risk-yellow':v>thresholds[2]?'risk-orange':'risk-red';
+}
+function updateSeverityPanel(){
+ const box=$('severityPanel'),grid=$('metricGrid');if(!box||!grid)return;
+ if(state.perfil.length<2){box.className='severity low';box.textContent='Potencial de tempo severo: aguardando pelo menos 2 níveis válidos.';grid.replaceChildren();return}
+ try{
+  const r=capeMetrics(),s06=shear(6000),srh1=srh(1000),li=liftedIndex(),cape=Number(r?.mlcape??r?.surface?.cape??0);
+  let cls='Baixo potencial',level='low',desc='Pouca energia convectiva e/ou cisalhamento insuficiente para os limiares deste painel.';
+  if(cape>=2500&&s06>=40){cls='Risco elevado';level='supercell';desc='MLCAPE muito alto e cisalhamento forte; ambiente favorável a tempestades severas organizadas.'}
+  else if(cape>=2500||s06>=40){cls='Risco moderado/alto';level='hail';desc='Pelo menos um parâmetro principal atingiu faixa alta de severidade; avaliar estrutura e demais parâmetros.'}
+  else if(cape>=1000||s06>=20){cls='Ambiente favorável';level='hail';desc='MLCAPE ou cisalhamento 0–6 km atingiu limiar operacional de atenção.'}
+  box.className='severity '+level;
+  box.innerHTML=`Potencial de tempo severo: <strong>${escapeHTML(cls)}</strong><br><span class="small">${escapeHTML(desc)}</span><br><span class="small">Limiar operacional: MLCAPE 1000/2500 J/kg • Shear 0–6 km 20 kt.</span>`;
+  const metrics=[
+   ['SBCAPE',r?.surface?.cape,'J/kg',[1000,2500,4000],false],
+   ['MLCAPE',r?.mlcape,'J/kg',[1000,2500,4000],false],
+   ['MUCAPE',r?.mucape,'J/kg',[1000,2500,4000],false],
+   ['MLLCL',r?.mllcl,'m',[1000,1500,2000],false],
+   ['Shear 0–6 km',s06,'kt',[20,30,40],false],
+   ['SRH 0–1 km',srh1,'m²/s²',[100,200,300],false],
+   ['Lifted Index',li,'K',[-1,-3,-5],true]
+  ];
+  grid.replaceChildren();
+  for(const [name,val,unit,thresholds,invert] of metrics){
+   const d=document.createElement('div');d.className='metric '+metricRisk(Number(val),thresholds,invert);
+   const b=document.createElement('b');b.textContent=fmt(val);const sp=document.createElement('span');sp.textContent=name+' • '+unit;d.append(b,sp);
+   grid.appendChild(d);
+  }
+ }catch(e){box.className='severity low';box.textContent='Potencial de tempo severo: não disponível para este perfil.';grid.replaceChildren()}
+}
+function setupResponsiveCanvas(c,aspect=1.333,minW=800,maxW=1400){const parent=c.parentElement;const available=Math.max(320,parent?.clientWidth||800);const logicalW=Math.round(Math.max(minW,Math.min(maxW,available)));const logicalH=Math.round(logicalW/aspect);const dpr=Math.max(1,Math.min(window.devicePixelRatio||1,3));c.width=Math.round(logicalW*dpr);c.height=Math.round(logicalH*dpr);c.style.width=logicalW+'px';c.style.maxWidth='none';c.style.height=logicalH+'px';const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,W:logicalW,H:logicalH,dpr}}
+function openHodograph(){if(state.perfil.length<2)return alert('Adicione/importa pelo menos dois níveis.');openModal('hodoModal');requestAnimationFrame(drawHodograph)}
+function drawHodograph(){const c=$('hodoCanvas');const {ctx,W,H}=setupResponsiveCanvas(c,1100/800,800,1400);ctx.clearRect(0,0,W,H);ctx.fillStyle=state.theme==='light'?'#fff':'#101820';ctx.fillRect(0,0,W,H);const p=sorted();if(p.length<2)return;const uvp=p.map(n=>{const r=n.direcao*Math.PI/180;return {u:-n.vento*Math.sin(r),v:-n.vento*Math.cos(r),z:n.altitude}});const max=Math.max(20,...uvp.map(n=>Math.hypot(n.u,n.v)))+10;const cx=W/2,cy=H/2,scale=Math.min(W,H)*.38/max;ctx.strokeStyle=state.theme==='light'?'#c7d0d6':'#334650';ctx.fillStyle=state.theme==='light'?'#222':'#ddd';ctx.font='12px Arial';for(let r=10;r<=max;r+=10){ctx.beginPath();ctx.arc(cx,cy,r*scale,0,Math.PI*2);ctx.stroke();ctx.fillText(r+' kt',cx+r*scale+4,cy-3)}for(let a=0;a<360;a+=30){const rad=a*Math.PI/180,x=cx+max*scale*Math.sin(rad),y=cy-max*scale*Math.cos(rad);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke()}ctx.strokeStyle='#d62828';ctx.lineWidth=4;ctx.beginPath();uvp.forEach((n,i)=>{const x=cx+n.u*scale,y=cy-n.v*scale;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();for(const n of uvp){const x=cx+n.u*scale,y=cy-n.v*scale;ctx.fillStyle='#64d8ff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle=state.theme==='light'?'#111':'#fff';ctx.font='10px Arial';ctx.fillText(Math.round(n.z)+' m',x+7,y-5)}ctx.fillStyle=state.theme==='light'?'#111':'#fff';ctx.font='bold 18px Arial';ctx.fillText('Hodógrafa — UV',30,30);ctx.font='12px Arial';ctx.fillText(`Shear 0–1 km: ${fmt(shear(1000),'kt')} | 0–3 km: ${fmt(shear(3000),'kt')} | 0–6 km: ${fmt(shear(6000),'kt')}`,30,52);ctx.fillText(`SRH 0–1 km: ${fmt(srh(1000),'m²/s²')} | SRH 0–3 km: ${fmt(srh(3000),'m²/s²')}`,30,70);$('hodoInfo').textContent=`${state.soundingInfo||'Perfil atual'} • Pontos: ${p.length}`}
+function exportHodograph(){const c=$('hodoCanvas');c.toBlob(b=>{if(b)downloadBlob(b,'MDS_CNATS_V4_1_Hodografa.png','image/png')},'image/png')}
+function showSkewHit(ev){const c=$('skewCanvas');if(!state.skewHit.length)return;const r=c.getBoundingClientRect();const x=(ev.clientX-r.left)*(c.width/r.width)/(Math.max(1,Math.min(devicePixelRatio||1,3)));const y=(ev.clientY-r.top)*(c.height/r.height)/(Math.max(1,Math.min(devicePixelRatio||1,3)));let best=null,bd=Infinity;for(const h of state.skewHit){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}const tip=$('skewTooltip');if(best&&bd<45){tip.style.display='block';tip.textContent=`${best.altitude.toFixed(0)} m • ${best.pressao.toFixed(1)} hPa • T ${best.temperatura.toFixed(1)} °C • Td ${best.dewpoint.toFixed(1)} °C`;tip.style.left=(ev.clientX+12)+'px';tip.style.top=(ev.clientY+12)+'px'}else tip.style.display='none'}
+function hideSkewHit(){$('skewTooltip').style.display='none'}
+function exportCSV(){const head='altitude,pressao,temperatura,dewpoint,direcao,vento\n';const body=sorted().map(n=>[n.altitude,n.pressao,n.temperatura,n.dewpoint,n.direcao,n.vento].join(',')).join('\n');downloadBlob(head+body,'MDS_CNATS_V4_1_sondagem.csv','text/csv;charset=utf-8')}
+function exportJSON(){downloadBlob(JSON.stringify({version:'4.1',soundingInfo:state.soundingInfo,perfil:sorted()},null,2),'MDS_CNATS_V4_1_sondagem.json','application/json')}
+function buildReportText(){const r=capeMetrics(),s=sorted()[0];return {r,s,li:liftedIndex(),show:showalterIndex(),k:kIndex(),sh06:shear(6000),srh3:srh(3000)}}
+async function exportReportPDF(){if(state.perfil.length<2)return alert('Perfil insuficiente.');const data=buildReportText();if(window.jspdf?.jsPDF){const {jsPDF}=window.jspdf;const pdf=new jsPDF();pdf.setFontSize(16);pdf.text('Meteo Data System V4.1 — Relatório',15,18);pdf.setFontSize(9);pdf.text(state.soundingInfo||'Perfil atual',15,26);const lines=[`SBCAPE: ${fmt(data.r.surface.cape,'J/kg')}`,`SBCIN: ${fmt(data.r.surface.cin,'J/kg')}`,`MLCAPE: ${fmt(data.r.mlcape,'J/kg')}`,`MUCAPE: ${fmt(data.r.mucape,'J/kg')}`,`LI: ${fmt(data.li,'K')}`,`Showalter: ${fmt(data.show,'K')}`,`K Index: ${fmt(data.k,'K')}`,`Shear 0–6 km: ${fmt(data.sh06,'kt')}`,`SRH 0–3 km: ${fmt(data.srh3,'m²/s²')}`];pdf.setFontSize(11);lines.forEach((x,i)=>pdf.text(x,15,42+i*8));pdf.addPage();const img=$('skewCanvas').toDataURL('image/png');pdf.addImage(img,'PNG',10,10,190,142);pdf.addPage();const hi=$('hodoCanvas');if(hi)pdf.addImage(hi.toDataURL('image/png'),'PNG',10,10,190,138);pdf.save('MDS_CNATS_V4_1_Relatorio.pdf')}else{alert('A biblioteca PDF não carregou. Será aberto o diálogo de impressão; escolha “Salvar como PDF”.');window.print()}}
+function openComparator(){openModal('compareModal')}
+function loadCompareFile(which,file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const p=cleanProfile(parseGenericSounding(reader.result));validateProfileLogic(p);if(p.length<2)throw Error('Arquivo sem níveis suficientes.');state['compare'+which]=p;$('compareInfo').textContent=`Sondagem ${which} carregada: ${p.length} níveis.`}catch(e){alert('Comparador: '+e.message)}};reader.readAsText(file)}
+function drawComparison(){if(!state.compareA||!state.compareB)return alert('Carregue as duas sondagens primeiro.');const c=$('compareCanvas');const {ctx,W,H}=setupResponsiveCanvas(c,1200/900,800,1400);ctx.fillStyle=state.theme==='light'?'#fff':'#101820';ctx.fillRect(0,0,W,H);const all=[...state.compareA,...state.compareB],prs=all.map(n=>n.pressao),temps=all.flatMap(n=>[n.temperatura,n.dewpoint]),pmin=Math.max(100,Math.min(...prs)*.9),pmax=Math.min(1050,Math.max(...prs)*1.05),xmin=Math.min(...temps)-15,xmax=Math.max(...temps)+15,L=105,T=70,R=80,B=70,GW=W-L-R,GH=H-T-B;const py=q=>T+(Math.log(q)-Math.log(pmin))/Math.max(1e-9,Math.log(pmax)-Math.log(pmin))*GH,tx=x=>L+(x-xmin)/Math.max(1e-9,xmax-xmin)*GW,sx=(x,q)=>tx(x)+35*(Math.log10(q)-Math.log10(1000))*GW/Math.max(1e-9,xmax-xmin);ctx.strokeStyle='#aaa';ctx.strokeRect(L,T,GW,GH);for(const q of [1000,900,800,700,600,500,400,300,200,100])if(q>=pmin&&q<=pmax){ctx.beginPath();ctx.moveTo(L,py(q));ctx.lineTo(L+GW,py(q));ctx.stroke();ctx.fillStyle=state.theme==='light'?'#111':'#fff';ctx.fillText(q,L-30,py(q)+3)}for(let x=Math.floor(xmin)-20;x<=xmax+20;x+=10){ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(sx(x,pmax),T);ctx.lineTo(sx(x,pmin),T+GH);ctx.stroke()}drawCurve(ctx,state.compareA.map(n=>[sx(n.temperatura,n.pressao),py(n.pressao)]),'#d62828',4);drawCurve(ctx,state.compareA.map(n=>[sx(n.dewpoint,n.pressao),py(n.pressao)]),'#247ba0',4);drawCurve(ctx,state.compareB.map(n=>[sx(n.temperatura,n.pressao),py(n.pressao)]),'#f39c12',4);drawCurve(ctx,state.compareB.map(n=>[sx(n.dewpoint,n.pressao),py(n.pressao)]),'#00bcd4',4);ctx.fillStyle=state.theme==='light'?'#111':'#fff';ctx.font='bold 18px Arial';ctx.fillText('Comparação de Sondagens',L,T-25);ctx.font='12px Arial';ctx.fillText('A: T vermelho / Td azul',L+20,H-30);ctx.fillText('B: T laranja / Td ciano',L+220,H-30);$('compareInfo').textContent=`A: ${state.compareA.length} níveis • B: ${state.compareB.length} níveis`}
+function showSkewT(){if(state.perfil.length<2)return alert('Adicione/importa pelo menos dois níveis.');openModal('skewModal');drawSkewT()}
+function drawSkewT(){cancelAnimationFrame(state.skewFrame||0);state.skewFrame=requestAnimationFrame(drawSkewTNow)}
+function parcelCAPEfromPath(path){if(!path||path.points.length<2)return {cape:0,cin:0};let cape=0,cin=0;for(let i=0;i<path.points.length-1;i++){const a=path.points[i],b=path.points[i+1],dz=Math.max(0,b.altitude-a.altitude),ba=(a.buoyancy||0),bb=(b.buoyancy||0),avg=(ba+bb)/2;if(avg>0)cape+=avg*dz;else cin+=avg*dz}return {cape:Math.max(0,cape),cin:Math.min(0,cin)}}
+function resetParcelOrigin(){state.parcelOrigin=null;drawSkewT()}
+function selectParcelOrigin(ev){const c=$('skewCanvas');if(!c||!state.skewHit.length)return;const r=c.getBoundingClientRect();const scaleX=c.width/r.width,scaleY=c.height/r.height;const dpr=Math.max(1,Math.min(window.devicePixelRatio||1,3));const x=(ev.clientX-r.left)*scaleX/dpr,y=(ev.clientY-r.top)*scaleY/dpr;let best=null,bd=Infinity;for(const h of state.skewHit){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}if(best&&bd<55){state.parcelOrigin={altitude:best.altitude,pressao:best.pressao,temperatura:best.temperatura,dewpoint:best.dewpoint};drawSkewT();}}
+function drawSkewTNow(){const c=$('skewCanvas');const {ctx,W,H}=setupResponsiveCanvas(c,1200/900,900,1400);ctx.clearRect(0,0,W,H);state.skewHit=[];const p=[...state.perfil].sort((a,b)=>b.pressao-a.pressao),prs=p.map(n=>n.pressao).filter(x=>x>0);if(prs.length<2)return;const pmin=Math.max(100,Math.min(...prs)*.90),pmax=Math.min(1050,Math.max(...prs)*1.05),temps=p.flatMap(n=>[n.temperatura,n.dewpoint]),xmin=Math.min(...temps)-15,xmax=Math.max(...temps)+15,L=105,T=80,R=310,B=90,GW=W-L-R,GH=H-T-B;const py=q=>T+(Math.log(q)-Math.log(pmin))/Math.max(1e-9,Math.log(pmax)-Math.log(pmin))*GH;const tx=x=>L+(x-xmin)/Math.max(1e-9,xmax-xmin)*GW;const sx=(x,q)=>tx(x)+35*(Math.log10(q)-Math.log10(1000))*GW/Math.max(1e-9,xmax-xmin);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#000';ctx.strokeRect(L,T,GW,GH);ctx.fillStyle='#111';ctx.font='18px Arial';ctx.fillText('Meteo Data System V3.4.3 — Skew-T Log-P',W/2-200,30);ctx.font='10px Arial';for(const q of [1000,950,900,850,800,750,700,650,600,550,500,450,400,350,300,250,200,150,100])if(q>=pmin&&q<=pmax){ctx.strokeStyle='#aaa';ctx.beginPath();ctx.moveTo(L,py(q));ctx.lineTo(L+GW,py(q));ctx.stroke();ctx.fillStyle='#222';ctx.fillText(String(q),L-32,py(q)+3)}for(let x=Math.floor(xmin)-40;x<=Math.ceil(xmax)+40;x+=10){ctx.strokeStyle='#c2c2c2';ctx.beginPath();for(let i=0;i<=100;i++){const q=pmax-(pmax-pmin)*i/100,X=sx(x,q),Y=py(q);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke();ctx.fillStyle='#333';ctx.fillText(`${x}°`,sx(x,pmax),T+GH+18)}drawCurve(ctx,p.map(n=>[sx(n.temperatura,n.pressao),py(n.pressao)]),'#d62828',4);drawCurve(ctx,p.map(n=>[sx(n.dewpoint,n.pressao),py(n.pressao)]),'#247ba0',4);for(const n of p){const y=py(n.pressao);const xt=sx(n.temperatura,n.pressao),xd=sx(n.dewpoint,n.pressao);dot(ctx,xt,y,'#d62828');dot(ctx,xd,y,'#247ba0');state.skewHit.push({x:xt,y,altitude:n.altitude,pressao:n.pressao,temperatura:n.temperatura,dewpoint:n.dewpoint});drawBarb(ctx,L+GW+45,y,n.direcao,n.vento)}const r=capeMetrics(),surface=sorted()[0];const paths=[{z:surface.altitude,t:surface.temperatura,td:surface.dewpoint,color:'#ff7f0e',label:'SFC'}];if(state.parcelOrigin)paths.unshift({z:state.parcelOrigin.altitude,t:state.parcelOrigin.temperatura,td:state.parcelOrigin.dewpoint,color:'#ff8c00',label:'CUSTOM'});const low=lowest100(state.perfil);if(low.length){paths.push({z:surface.altitude,t:low.reduce((a,n)=>a+n.temperatura,0)/low.length,td:low.reduce((a,n)=>a+n.dewpoint,0)/low.length,color:'#8a2be2',label:'ML'})}if(r?.mu_source)paths.push({z:r.mu_source.altitude,t:r.mu_source.temperatura,td:r.mu_source.dewpoint,color:'#008000',label:'MU'});for(const ps of paths){const path=parcelPath(ps.z,ps.t,ps.td,null,100);if(path)drawParcel(ctx,path,sx,py,ps.color)}if(paths[0]){const path=parcelPath(paths[0].z,paths[0].t,paths[0].td,null,100);if(path){marker(ctx,path.lcl,'LCL','#f1c40f',py,L,GW);if(path.lfc!==null)marker(ctx,path.lfc,'LFC','#e67e22',py,L,GW);if(path.el!==null)marker(ctx,path.el,'EL','#8e44ad',py,L,GW)}}ctx.fillStyle='#111';ctx.font='12px Arial';const lx=L+GW+70;ctx.fillText('PARCELAS',lx,190);[['#ff7f0e','Superfície'],['#8a2be2','ML'],['#008000','MU']].forEach((x,i)=>{ctx.strokeStyle=x[0];ctx.lineWidth=3;ctx.setLineDash([7,4]);ctx.beginPath();ctx.moveTo(lx,215+i*28);ctx.lineTo(lx+35,215+i*28);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#111';ctx.fillText(x[1],lx+45,219+i*28)});if(state.parcelOrigin){const cp=parcelPath(state.parcelOrigin.altitude,state.parcelOrigin.temperatura,state.parcelOrigin.dewpoint,null,100);const cm=parcelCAPEfromPath(cp);ctx.fillStyle='#8a4b00';ctx.font='bold 11px Arial';ctx.fillText(`PARCELA CUSTOM: ${state.parcelOrigin.altitude.toFixed(0)} m | CAPE ${fmt(cm.cape,'J/kg')} | CIN ${fmt(cm.cin,'J/kg')}`,lx,335);ctx.font='10px Arial';ctx.fillText('Clique em outro nível para alterar a origem.',lx,350);}ctx.fillText('Wind Barbs',lx,310);ctx.font='bold 10px Arial';ctx.fillText(`SBCAPE ${fmt(r.surface.cape)} J/kg | SBCIN ${fmt(r.surface.cin)} J/kg`,L,T-48);ctx.fillText(`MLCAPE ${fmt(r.mlcape)} | MUCAPE ${fmt(r.mucape)} J/kg`,L,T-32);ctx.font='10px Arial';ctx.fillText(`LI ${fmt(liftedIndex(),'K')} | Showalter ${fmt(showalterIndex(),'K')} | K ${fmt(kIndex(),'K')} | Shear 0-6 ${fmt(shear(6000),'kt')}`,L,T-16);if(state.soundingInfo)ctx.fillText(state.soundingInfo,L,H-20)}
+function drawCurve(ctx,pts,color,w){if(pts.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}
+function dot(ctx,x,y,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()}
+function drawParcel(ctx,path,sx,py,color){if(path.points.length<2)return;ctx.strokeStyle=color;ctx.lineWidth=3;ctx.setLineDash([7,4]);ctx.beginPath();path.points.forEach((n,i)=>{const x=sx(n.temperatura,n.pressao),y=py(n.pressao);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([])}
+function marker(ctx,alt,label,color,py,L,GW){const e=at(alt);if(!e)return;const y=py(e.pressao);ctx.strokeStyle=color;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+GW,y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.font='bold 10px Arial';ctx.fillText(`${label} ${alt.toFixed(0)} m`,L+GW+10,y)}
+function drawBarb(ctx,x,y,d,v){if(v<2.5){ctx.strokeStyle='#000';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.stroke();return}const r=d*Math.PI/180,len=35,x2=x-len*Math.sin(r),y2=y+len*Math.cos(r);ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke();const vr=5*Math.round(v/5),f=Math.floor(vr/50),b10=Math.floor((vr%50)/10),b5=Math.floor((vr%10)/5);let ax=x2,ay=y2;for(let i=0;i<f;i++){const bx=ax+8*Math.cos(r),by=ay-8*Math.sin(r),px=bx+13*Math.cos(r+Math.PI/2),py=by+13*Math.sin(r+Math.PI/2);ctx.fillStyle='#000';ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(px,py);ctx.lineTo(bx,by);ctx.closePath();ctx.fill();ax=bx;ay=by}for(let i=0;i<b10;i++){const bx=ax+6*Math.cos(r),by=ay-6*Math.sin(r),px=bx+11*Math.cos(r+Math.PI/2),py=by+11*Math.sin(r+Math.PI/2);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(px,py);ctx.stroke();ax=bx;ay=by}if(b5){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+7*Math.cos(r+Math.PI/2),ay+7*Math.sin(r+Math.PI/2));ctx.stroke()}}
+function openWindProfile(){
+ if(state.perfil.length<2)return alert('Adicione/importa pelo menos dois níveis.');
+ openModal('windModal');requestAnimationFrame(drawWindProfile);
+}
+function drawWindProfile(){
+ const c=$('windCanvas');const {ctx,W,H}=setupResponsiveCanvas(c,1050/850,800,1400);
+ ctx.fillStyle=state.theme==='light'?'#fff':'#101820';ctx.fillRect(0,0,W,H);
+ const p=sorted();if(p.length<2)return;
+ const z0=p[0].altitude,z1=p[p.length-1].altitude,maxV=Math.max(20,...p.map(n=>n.vento)),left=125,right=160,top=70,bottom=55;
+ const plotH=H-top-bottom,barbX=W/2,zy=z=>top+(z1-z)/Math.max(1,z1-z0)*plotH;
+ ctx.strokeStyle=state.theme==='light'?'#c7d0d6':'#334650';ctx.fillStyle=state.theme==='light'?'#111':'#fff';ctx.font='12px Arial';
+ ctx.strokeRect(left,top,W-left-right,plotH);
+ const step=Math.max(250,Math.ceil((z1-z0)/8/250)*250);
+ for(let z=Math.ceil(z0/step)*step;z<=z1;z+=step){const y=zy(z);ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillText(`${Math.round(z)} m`,20,y+4)}
+ for(let v=0;v<=Math.ceil(maxV/10)*10;v+=10){const x=left+(W-left-right)*(v/Math.max(10,Math.ceil(maxV/10)*10));ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+plotH);ctx.stroke();ctx.fillText(`${v} kt`,x-10,top-10)}
+ ctx.font='bold 18px Arial';ctx.fillText('Perfil Vertical de Vento — Wind Barbs',left,32);
+ ctx.font='11px Arial';ctx.fillText('Barbelas: direção do vento + velocidade em kt',left,50);
+ for(const n of p){
+   const y=zy(n.altitude);drawBarb(ctx,barbX,y,n.direcao,n.vento);
+   ctx.fillStyle=state.theme==='light'?'#111':'#fff';ctx.font='11px Arial';
+   ctx.fillText(`${n.vento.toFixed(1)} kt`,barbX+50,y+4);
+   ctx.fillText(`${n.direcao.toFixed(0)}°`,barbX-75,y+4);
+ }
+ const layers=[[1000,'0–1 km'],[3000,'0–3 km'],[6000,'0–6 km']];
+ ctx.font='12px Arial';let yy=top+20;for(const [km,label] of layers){const v=shear(km);ctx.fillText(`${label}: shear ${fmt(v,'kt')}`,W-right+10,yy);yy+=22}
+ $('windInfo').textContent=`${state.soundingInfo||'Perfil atual'} • ${p.length} níveis • vento máximo ${fmt(maxV,'kt')}`;
+}
+function exportWindProfile(){const c=$('windCanvas');c.toBlob(b=>{if(b)downloadBlob(b,'MDS_CNATS_V4_1_Perfil_Vento.png','image/png')},'image/png')}
+function executiveSummaryText(){
+ const d=buildReportText();
+ let sev='Baixo potencial',cape=Number(d.r?.mlcape??d.r?.surface?.cape??0);
+ if(cape>=2500&&d.sh06>=40)sev='Risco elevado';
+ else if(cape>=2500||d.sh06>=40)sev='Risco moderado/alto';
+ else if(cape>=1000||d.sh06>=20)sev='Ambiente favorável';
+ const lines=[
+  '🌦️ METEO DATA SYSTEM V4.0 — RESUMO EXECUTIVO',
+  state.soundingInfo?`Sondagem: ${state.soundingInfo}`:'Perfil atual',
+   locationForReports(),
+  '',
+  `SBCAPE: ${fmt(d.r.surface.cape,'J/kg')}`,
+  `MLCAPE: ${fmt(d.r.mlcape,'J/kg')}`,
+  `MLLCL: ${fmt(d.r.mllcl,'m')}`,
+  `Cisalhamento 0–6 km: ${fmt(d.sh06,'kt')}`,
+  `Lifted Index: ${fmt(d.li,'K')}`,
+  `SRH 0–1 km: ${fmt(srh(1000),'m²/s²')}`,
+   state.perfil.length?`RH superfície: ${fmt(relativeHumidity(sorted()[0].temperatura,sorted()[0].dewpoint),'%')}`:'',
+   state.perfil.length?`Razão de mistura superfície: ${fmt(mixingRatio(sorted()[0].pressao,sorted()[0].dewpoint),'g/kg')}`:'',
+   state.perfil.length?`θ superfície: ${fmt(potentialTemperature(sorted()[0].temperatura,sorted()[0].pressao),'K')}`:'',
+  `Nível de severidade: ${sev}`,
+  '',
+  'Obs.: cálculos aproximados/educacionais; não substituem análise operacional.'
+ ];
+ return lines.join('\n');
+}
+async function copyExecutiveSummary(){
+ if(state.perfil.length<2)return alert('Perfil insuficiente.');
+ const txt=executiveSummaryText();
+ try{await navigator.clipboard.writeText(txt);alert('Resumo executivo copiado para a área de transferência.')}
+ catch(e){
+   const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();
+   try{document.execCommand('copy');alert('Resumo executivo copiado para a área de transferência.')}catch(_){openModal('reportModal');$('reportContent').innerHTML='<div class="snapshot-box"></div>';$('reportContent').firstChild.textContent=txt}
+   ta.remove();
+ }
+}
+function canvasToSVGDataURL(canvas,title){const w=canvas.width,h=canvas.height;const png=canvas.toDataURL('image/png');return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="${png}" width="${w}" height="${h}"/></svg>`)}`}
+function downloadSVG(canvas,name){const a=document.createElement('a');a.href=canvasToSVGDataURL(canvas,name);a.download=name;a.click()}
+function exportSkewTSVG(){downloadSVG($('skewCanvas'),'MDS_CNATS_V4_1_SkewT.svg')}
+function exportHodographSVG(){downloadSVG($('hodoCanvas'),'MDS_CNATS_V4_1_Hodografa.svg')}
+function exportComparison(){const c=$('compareCanvas');c.toBlob(b=>{if(b)downloadBlob(b,'MDS_CNATS_V4_1_Comparacao.png','image/png')},'image/png')}
+function exportSkewT(){const c=$('skewCanvas');c.toBlob(blob=>{if(blob)downloadBlob(blob,'MDS_CNATS_V4_1_SkewT.png','image/png')},'image/png')}
+
+async function getDB(){if(!('indexedDB' in window))throw Error('IndexedDB não está disponível neste navegador.');return new Promise((resolve,reject)=>{let settled=false;try{const r=indexedDB.open('MDS_CNATS_V4_DB',2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('perfis')){const s=db.createObjectStore('perfis',{keyPath:'id',autoIncrement:true});s.createIndex('nome','nome')}};r.onsuccess=()=>{if(!settled){settled=true;resolve(r.result)}};r.onerror=()=>{if(!settled){settled=true;reject(Error('Falha ao abrir o IndexedDB: '+(r.error?.message||'erro desconhecido.')))}};r.onblocked=()=>{if(!settled){settled=true;reject(Error('O IndexedDB está bloqueado por outra aba ou pelo navegador. Feche outras abas da aplicação e tente novamente.'))}}}catch(e){reject(Error('Não foi possível inicializar o IndexedDB: '+e.message))}})}
+async function saveDB(){if(!state.perfil.length)return alert('Perfil vazio.');const nome=prompt('Nome do perfil:');if(!nome)return;try{const db=await getDB();await new Promise((res,rej)=>{const tx=db.transaction('perfis','readwrite');tx.objectStore('perfis').add({nome:nome.trim(),data_hora:new Date().toLocaleString('pt-BR'),perfil:state.perfil,location:state.location});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await openDB();alert('Perfil salvo!')}catch(e){alert('Banco: '+e.message)}}
+async function records(){const db=await getDB();return new Promise((res,rej)=>{const tx=db.transaction('perfis','readonly'),q=tx.objectStore('perfis').getAll();q.onsuccess=()=>{db.close();res(q.result.sort((a,b)=>b.id-a.id))};q.onerror=()=>{db.close();rej(q.error)}})}
+async function openDB(){try{const rec=await records(),d=$('dbList');d.replaceChildren();if(!rec.length){d.textContent='Nenhum perfil salvo.';openModal('dbModal');return}rec.forEach((r,i)=>{const wrap=document.createElement('div');wrap.className='panel';const label=document.createElement('label');const input=document.createElement('input');input.type='radio';input.name='dbsel';input.value=String(r.id);input.checked=i===0;label.appendChild(input);label.appendChild(document.createTextNode(` ID ${r.id} — ${r.nome} | ${r.perfil.length} níveis | ${r.data_hora}`));wrap.appendChild(label);d.appendChild(wrap)});openModal('dbModal')}catch(e){alert('Banco: '+e.message)}}
+function selectedDB(){const x=document.querySelector('input[name="dbsel"]:checked');return x?Number(x.value):null}
+async function loadSelectedDB(){const id=selectedDB();if(!id)return;try{const db=await getDB();const r=await new Promise((res,rej)=>{const q=db.transaction('perfis','readonly').objectStore('perfis').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});db.close();state.perfil=cleanProfile(r.perfil);state.soundingInfo='';state.location=r.location||null;touchProfile();saveLocal();updateStatus();renderProfileList();closeModal('dbModal');alert('Perfil carregado.')}catch(e){alert('Banco: '+e.message)}}
+async function deleteSelectedDB(){const id=selectedDB();if(!id)return;if(!confirm('Excluir o perfil selecionado?'))return;try{const db=await getDB();await new Promise((res,rej)=>{const tx=db.transaction('perfis','readwrite');tx.objectStore('perfis').delete(id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await openDB();alert('Perfil excluído.')}catch(e){alert('Banco: '+e.message)}}
+
+loadLocal();loadHistory();state.theme=localStorage.getItem('MDS_V4_1_THEME')||localStorage.getItem('MDS_V3_4_THEME')||'dark';document.documentElement.classList.toggle('light',state.theme==='light');$('skewCanvas').addEventListener('pointermove',showSkewHit);$('skewCanvas').addEventListener('pointerleave',hideSkewHit);$('skewCanvas').addEventListener('pointerdown',selectParcelOrigin);updateStatus();renderProfileList();window.addEventListener('resize',()=>{if($('skewModal').classList.contains('active'))drawSkewT();if($('hodoModal').classList.contains('active'))drawHodograph();if($('windModal').classList.contains('active'))drawWindProfile();if($('compareModal').classList.contains('active')&&state.compareA&&state.compareB)drawComparison()});
+</script>
+
+<script>
+// ========================= MDS CNATS V4.2 ENGINE =========================
+const V42={cache:{version:-1,value:null},replayZ:0,stormMode:'bunkers-right'};
+function v42Fmt(v,u='',d=1){return v===null||v===undefined||!Number.isFinite(Number(v))?'N/D':Number(v).toFixed(d)+(u?' '+u:'')}
+function v42Pressure(q,mode='linear'){const p=sorted().filter(n=>n.pressao>0).sort((a,b)=>b.pressao-a.pressao);if(p.length<2||q>p[0].pressao||q<p[p.length-1].pressao)return null;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(a.pressao>=q&&q>=b.pressao){let f;if(mode==='log-pressure')f=(Math.log(q)-Math.log(a.pressao))/(Math.log(b.pressao)-Math.log(a.pressao));else f=(q-a.pressao)/(b.pressao-a.pressao);return {...a,pressao:q,altitude:interp(a.altitude,b.altitude,f),temperatura:interp(a.temperatura,b.temperatura,f),dewpoint:interp(a.dewpoint,b.dewpoint,f),direcao:idir(a.direcao,b.direcao,f),vento:interp(a.vento,b.vento,f)}}}return null}
+function v42StdLevels(){return [1000,925,850,700,500,300,250,200].map(q=>({q,linear:v42Pressure(q,'linear'),log:v42Pressure(q,'log-pressure')}))}
+function v42PWAT(){const p=sorted().slice().sort((a,b)=>b.pressao-a.pressao);if(p.length<2)return null;let sum=0;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],qa=mixingRatio(a.pressao,a.dewpoint)/(1+mixingRatio(a.pressao,a.dewpoint)),qb=mixingRatio(b.pressao,b.dewpoint)/(1+mixingRatio(b.pressao,b.dewpoint));sum+=0.5*(qa+qb)*Math.abs(a.pressao-b.pressao)*100/9.80665}return sum}
+function v42TotalTotals(){const a=v42Pressure(850,'log-pressure'),b=v42Pressure(500,'log-pressure');return a&&b?a.temperatura+a.dewpoint-2*b.temperatura:null}
+function v42Equilibrium(){const r=capeMetrics();if(!r?.surface)return null;const path=parcelPath(sorted()[0].altitude,sorted()[0].temperatura,sorted()[0].dewpoint);if(!path||path.el===null)return null;const e=at(path.el);return e?e.temperatura:null}
+function v42DCAPE(){const p=sorted();if(p.length<3)return null;let best=0;for(const n of p.filter(x=>x.altitude<=7000)){const env=at(n.altitude);if(!env)continue;const deficit=Math.max(0,env.temperatura-n.temperatura);best=Math.max(best,deficit)}const depth=Math.min(7000,p[p.length-1].altitude-p[0].altitude);return best>0?Math.min(3000,best*9.80665*depth/1000):0}
+function v42Composite(){const r=capeMetrics(),sh6=shear(6000),sh1=shear(1000),sr1=srh(1000,'bunkers-right'),sr3=srh(3000,'bunkers-right'),mlc=Number(r?.mlcape)||0,muc=Number(r?.mucape)||0,cin=Number(r?.mlcin)||0,lcl=Number(r?.mllcl)||0;const lapse=v42Lapse(700,500);const stp=Math.max(0,(mlc/1500)*(Math.max(0,sr1)/150)*Math.max(0,sh6/20)*Math.max(0,(2000-lcl)/1000)*Math.max(0,(200+cin)/200));const scp=Math.max(0,(muc/1000)*(Math.max(0,sr3)/50)*Math.max(0,sh6/20));const ship=Math.max(0,(muc/1500)*Math.max(0,sh6/20)*Math.max(0,(lapse||0)/6.5));const ehi=(mlc*Math.max(0,sr1))/160000;const brn=sh6?mlc/(0.5*Math.pow(sh6*0.514444,2)):null;const esrh=Math.max(0,sr3)*Math.sqrt(Math.max(0,muc/1000));return{stp,scp,ship,cin,sdcape:v42DCAPE(),mucape:muc,esrh,ehi,brn,brnShear:sh6,lapse,sh6,sh1,sr1,sr3}}
+function v42Lapse(p1,p2){const a=v42Pressure(p1,'log-pressure'),b=v42Pressure(p2,'log-pressure');if(!a||!b||b.altitude===a.altitude)return null;return (a.temperatura-b.temperatura)/((b.altitude-a.altitude)/1000)}
+function v42StormMotion(mode='bunkers-right'){const bm=bunkersStormMotion(6000);if(mode==='bunkers-right')return bm?.right||null;if(mode==='bunkers-left')return bm?.left||null;if(mode==='mean')return meanWind(0,6000)||null;if(mode==='manual')return V42.manualMotion||{u:0,v:0};return bm?.right||null}
+function v42MeanWind(z0=0,z1=6000){const p=sorted().filter(n=>n.altitude>=sorted()[0].altitude+z0&&n.altitude<=sorted()[0].altitude+z1);if(!p.length)return null;let u=0,v=0;for(const n of p){const [a,b]=uvMs(n.direcao,n.vento);u+=a;v+=b}return{u:u/p.length,v:v/p.length,speed:Math.hypot(u/p.length,v/p.length),direction:(Math.atan2(-(u/p.length),-(v/p.length))*180/Math.PI+360)%360}}
+function v42SRW(layer,mode){const motion=v42StormMotion(mode),p=sorted(),top=at(p[0].altitude+layer);if(!motion||!top)return null;return p.filter(n=>n.altitude<=top.altitude).map(n=>{const [u,v]=uvMs(n.direcao,n.vento);return{...n,u,v,su:u-motion.u,sv:v-motion.v,speed:Math.hypot(u-motion.u,v-motion.v),stormDir:(Math.atan2(-(u-motion.u),-(v-motion-motion.v))*180/Math.PI+360)%360}})}
+function v42StormDirection(u,v){return (Math.atan2(-u,-v)*180/Math.PI+360)%360}
+function v42Curvature(){const p=sorted();if(p.length<4)return 'Indeterminada';let turns=0,total=0;for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1];const da=v42StormDirection(...uvMs(a.direcao,a.vento)),db=v42StormDirection(...uvMs(b.direcao,b.vento)),dc=v42StormDirection(...uvMs(c.direcao,c.vento));const d1=Math.abs(((db-da+180)%360)-180),d2=Math.abs(((dc-db+180)%360)-180);total+=d1+d2;if((d1+d2)>35)turns++}if(turns>=4)return 'Curvatura forte';if(turns>=2)return 'Curvatura moderada';return 'Curvatura fraca/quase linear'}
+function v42Quality(){const p=sorted();if(!p.length)return{score:0,items:['Sem dados']};let penalty=0,items=[];let missing=0,gaps=0,jumps=0,windIssues=0;for(let i=0;i<p.length;i++){const n=p[i];if([n.altitude,n.pressao,n.temperatura,n.dewpoint,n.direcao,n.vento].some(x=>!Number.isFinite(x)))missing++;if(i){const d=p[i].altitude-p[i-1].altitude;if(d>1500){gaps++;penalty+=5}if(Math.abs(n.temperatura-p[i-1].temperatura)>12){jumps++;penalty+=3}if(Math.abs(n.dewpoint-p[i-1].dewpoint)>15){jumps++;penalty+=3}if(n.pressao>=p[i-1].pressao){penalty+=20;items.push('Pressão fora de ordem')}if(Math.abs(((n.direcao-p[i-1].direcao+180)%360)-180)>150&&d<300){windIssues++;penalty+=2}}if(n.vento>180){windIssues++;penalty+=3}if(n.dewpoint>n.temperatura+1){penalty+=3;items.push('Td > T em algum nível')}}penalty+=missing*4;const score=Math.max(0,Math.min(100,100-penalty));if(missing)items.push(`${missing} nível(is) com dados faltantes`);if(gaps)items.push(`${gaps} gap(s) vertical(is) grande(s)`);if(jumps)items.push(`${jumps} salto(s) brusco(s) de T/Td`);if(windIssues)items.push(`${windIssues} comportamento(s) de vento suspeito(s)`);if(!items.length)items.push('Nenhuma inconsistência importante detectada');return{score,items,missing,gaps,jumps,windIssues,levels:p.length}}
+function v42Environment(){const r=capeMetrics(),c=v42Composite(),q=v42Quality(),pwat=v42PWAT(),cape=Number(r?.mlcape||r?.surface?.cape||0),sh=Number(c.sh6||0),rh=(Number(pwat)||0);const thermo=Math.min(100,(cape/3000)*70+Math.max(0,(-Number(liftedIndex()||0))/6)*30);const kin=Math.min(100,(sh/50)*70+(Math.max(0,Number(c.sr3||0))/250)*30);const moist=Math.min(100,(rh/50)*100);const org=Math.min(100,(Math.max(0,Number(c.scp||0))/10)*60+(Math.max(0,Number(c.stp||0))/4)*40);const severe=Math.min(100,.35*thermo+.30*kin+.15*moist+.20*org);return{thermo,kin,moist,org,severe,q}}
+function v42Classify(){const e=v42Environment();if(e.severe>=75)return'Elevado';if(e.severe>=50)return'Moderado';if(e.severe>=30)return'Marginal';return'Baixo'}
+function v42Card(label,val,unit='',cls=''){return `<div class="v42-card ${cls}"><span>${label}</span><b>${v42Fmt(val,unit)}</b></div>`}
+function v42DiagHTML(){const r=capeMetrics(),c=v42Composite(),e=v42Environment(),q=v42Quality();return `<div class="v42-grid">${v42Card('SBCAPE',r?.surface?.cape,'J/kg')}${v42Card('MLCAPE',r?.mlcape,'J/kg')}${v42Card('MUCAPE',r?.mucape,'J/kg')}${v42Card('CIN',r?.mlcin,'J/kg')}${v42Card('LCL',r?.mllcl,'m')}${v42Card('LFC',r?.ml_lfc,'m')}${v42Card('EL',r?.ml_el,'m')}${v42Card('Lifted Index',liftedIndex(),'K')}${v42Card('Showalter',showalterIndex(),'K')}${v42Card('K-Index',kIndex,'K')}${v42Card('Total Totals',v42TotalTotals(),'K')}${v42Card('PWAT',v42PWAT(),'mm')}${v42Card('DCAPE',c.sdcape,'J/kg')}${v42Card('Eq. Temp.',v42Equilibrium(),'°C')}${v42Card('Shear 0–6 km',c.sh6,'kt')}${v42Card('SRH 0–3 km',c.sr3,'m²/s²')}</div><div class="v42-section"><b>⚠️ ÍNDICES DE TEMPO SEVERO</b><div class="v42-grid">${v42Card('STP',c.stp)}${v42Card('SCP',c.scp)}${v42Card('SHIP',c.ship)}${v42Card('ESRH',c.esrh)}${v42Card('EHI',c.ehi)}${v42Card('BRN',c.brn)}${v42Card('BRN Shear',c.brnShear,'kt')}</div><div class="v42-note">Indicadores compostos são aproximações diagnósticas; não constituem previsão automática de tempo severo.</div></div><div class="v42-section"><b>📡 DIAGNÓSTICO DO AMBIENTE</b>${[['TERMODINÂMICA',e.thermo],['CISALHAMENTO',e.kin],['UMIDADE',e.moist],['ORGANIZAÇÃO',e.org],['POTENCIAL DE TEMPO SEVERO',e.severe]].map(x=>`<div>${x[0]} <b>${x[1].toFixed(0)}/100</b><div class="v42-bar"><i style="width:${x[1]}%"></i></div></div>`).join('')}<b>Classificação automática: ${v42Classify()}</b></div><div class="v42-section"><b>QUALIDADE DA SONDAGEM: ${q.score}/100</b><div class="v42-note">${q.items.join(' • ')}</div></div>`}
+function v42OpenDiagnostics(){if(state.perfil.length<2)return alert('Adicione pelo menos dois níveis ao perfil.');let m=document.getElementById('v42DiagModal');if(!m){m=document.createElement('div');m.id='v42DiagModal';m.className='modal';m.innerHTML=`<div class="card full-card"><button class="close" onclick="closeModal('v42DiagModal')">FECHAR</button><h2>PAINEL DE DIAGNÓSTICO CONVECTIVO V4.2</h2><div id="v42Diag"></div><div class="v42-section"><h3>Interpolação</h3><div class="v42-select"><div><label>Modo</label><select id="v42InterpMode"><option value="linear">Linear</option><option value="log-pressure">Log-pressure</option><option value="altitude">Vertical / altitude</option></select></div><div><label>Nível</label><select id="v42InterpLevel"></select></div></div><div id="v42InterpOut" class="snapshot-box" style="margin-top:8px"></div></div></div>`;document.body.appendChild(m)}$('v42Diag').innerHTML=v42DiagHTML();const sel=$('v42InterpLevel');sel.innerHTML='';v42StdLevels().forEach(x=>{const o=document.createElement('option');o.value=x.q;o.textContent=x.q+' hPa';sel.appendChild(o)});$('v42InterpMode').onchange=$('v42InterpLevel').onchange=v42UpdateInterpolation;v42UpdateInterpolation();openModal('v42DiagModal')}
+function v42UpdateInterpolation(){const q=Number($('v42InterpLevel').value||850),mode=$('v42InterpMode').value;const n=mode==='altitude'?at(Number(prompt('Altitude em metros:')||0)):v42Pressure(q,mode);$('v42InterpOut').textContent=n?`${n.altitude.toFixed(0)} m • ${n.pressao.toFixed(1)} hPa • T ${n.temperatura.toFixed(1)} °C • Td ${n.dewpoint.toFixed(1)} °C • vento ${n.vento.toFixed(1)} kt`: 'N/D'}
+function v42OpenHodoPanel(){if(state.perfil.length<2)return alert('Perfil insuficiente.');let m=document.getElementById('v42HodoModal');if(!m){m=document.createElement('div');m.id='v42HodoModal';m.className='modal';m.innerHTML=`<div class="card full-card"><button class="close" onclick="closeModal('v42HodoModal')">FECHAR</button><h2>HODÓGRAFA METEOROLÓGICA V4.2</h2><div class="v42-select"><div><label>Movimento da tempestade</label><select id="v42StormMode"><option value="bunkers-right">Bunkers Right</option><option value="bunkers-left">Bunkers Left</option><option value="mean">Mean Wind</option><option value="manual">Manual</option></select></div><button onclick="v42RefreshHodo()">ATUALIZAR</button></div><div class="canvaswrap" style="margin-top:8px"><canvas id="v42HodoCanvas" width="1200" height="800"></canvas></div><div id="v42HodoInfo" class="snapshot-box"></div></div>`;document.body.appendChild(m)}openModal('v42HodoModal');v42RefreshHodo()}
+function v42RefreshHodo(){const mode=$('v42StormMode').value;const c=$('v42HodoCanvas'),dpr=Math.min(3,Math.max(1,devicePixelRatio||1)),W=1200,H=800;c.width=W*dpr;c.height=H*dpr;c.style.width='100%';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#101820';x.fillRect(0,0,W,H);const p=sorted(),uvp=p.map(n=>{const [u,v]=uvMs(n.direcao,n.vento);return{u,v,z:n.altitude}});const max=Math.max(20,...uvp.map(n=>Math.hypot(n.u,n.v)))+15,cx=W*.43,cy=H*.54,sc=Math.min(W,H)*.34/max;x.strokeStyle='#3c4f5a';for(let r=10;r<=max;r+=10){x.beginPath();x.arc(cx,cy,r*sc,0,2*Math.PI);x.stroke()}x.strokeStyle='#d62828';x.lineWidth=4;x.beginPath();uvp.forEach((n,i)=>{const X=cx+n.u*sc,Y=cy-n.v*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();for(const n of uvp){x.fillStyle='#64d8ff';x.beginPath();x.arc(cx+n.u*sc,cy-n.v*sc,4,0,2*Math.PI);x.fill()}const layers=[[1000,'0–1 km'],[3000,'0–3 km'],[6000,'0–6 km']];x.font='bold 15px Arial';x.fillStyle='#fff';x.fillText('Hodógrafa — camadas destacadas',25,30);x.font='12px Arial';layers.forEach(([km,label],i)=>{const top=at(sorted()[0].altitude+km);if(!top)return;const a=uvMs(p[0].direcao,p[0].vento),b=uvMs(top.direcao,top.vento);x.strokeStyle=['#ff7f0e','#00bcd4','#9ef01a'][i];x.lineWidth=7;x.beginPath();x.moveTo(cx+a[0]*sc,cy-a[1]*sc);x.lineTo(cx+b[0]*sc,cy-b[1]*sc);x.stroke();x.fillStyle='#fff';x.fillText(label,25,55+i*18)});const bm=bunkersStormMotion(6000),mw=v42MeanWind(0,6000),motion=v42StormMotion(mode),sr=v42SRW(6000,mode),info=[`SRH 0–1 km: ${v42Fmt(srh(1000,mode),'m²/s²')}`,`SRH 0–3 km: ${v42Fmt(srh(3000,mode),'m²/s²')}`,`Shear 0–6 km: ${v42Fmt(shear(6000),'kt')}`,`Curvatura: ${v42Curvature()}`,`Mean Wind: ${mw?v42StormDirection(mw.u,mw.v).toFixed(0)+'° / '+mw.speed.toFixed(1)+' kt':'N/D'}`,`Bunkers Right: ${bm? v42StormDirection(bm.right.u,bm.right.v).toFixed(0)+'° / '+windKt(bm.right.u,bm.right.v).toFixed(1)+' kt':'N/D'}`,`Bunkers Left: ${bm? v42StormDirection(bm.left.u,bm.left.v).toFixed(0)+'° / '+windKt(bm.left.u,bm.left.v).toFixed(1)+' kt':'N/D'}`,`Movimento selecionado: ${mode}`,`Storm-relative wind: ${sr?.length?'calculado em '+sr.length+' níveis':'N/D'}`];$('v42HodoInfo').textContent=info.join('\n')}
+function v42OpenStormRelative(){let m=document.getElementById('v42SRModal');if(!m){m=document.createElement('div');m.id='v42SRModal';m.className='modal';m.innerHTML=`<div class="card"><button class="close" onclick="closeModal('v42SRModal')">FECHAR</button><h2>STORM-RELATIVE WIND</h2><div class="v42-select"><div><label>Método</label><select id="v42SRMode"><option value="bunkers-right">Bunkers Right</option><option value="bunkers-left">Bunkers Left</option><option value="mean">Mean Wind</option><option value="manual">Manual</option></select></div><button onclick="v42UpdateSR()">CALCULAR</button></div><div id="v42SROut" class="snapshot-box" style="margin-top:10px"></div></div>`;document.body.appendChild(m)}openModal('v42SRModal');v42UpdateSR()}
+function v42UpdateSR(){const mode=$('v42SRMode').value,m=v42StormMotion(mode),p=sorted(),rows=[`Movimento: ${mode}`,`Storm motion: ${m?v42StormDirection(m.u,m.v).toFixed(0)+'° / '+windKt(m.u,m.v).toFixed(1)+' kt':'N/D'}`,`SRH 0–1: ${v42Fmt(srh(1000,mode),'m²/s²')}`,`SRH 0–3: ${v42Fmt(srh(3000,mode),'m²/s²')}`,`Shear 0–6: ${v42Fmt(shear(6000),'kt')}`];for(const z of [0,1000,3000,6000]){const n=at(p[0].altitude+z);if(n&&m){const [u,v]=uvMs(n.direcao,n.vento);rows.push(`${z/1000} km: ambiente ${n.vento.toFixed(1)} kt / ${n.direcao.toFixed(0)}° • relativo ${Math.hypot(u-m.u,v-m.v).toFixed(1)} kt / ${v42StormDirection(u-m.u,v-m.v).toFixed(0)}°`)}}$('v42SROut').textContent=rows.join('\n')}
+function v42OpenQuality(){let m=document.getElementById('v42QModal');if(!m){m=document.createElement('div');m.id='v42QModal';m.className='modal';m.innerHTML=`<div class="card"><button class="close" onclick="closeModal('v42QModal')">FECHAR</button><h2>CONTROLE DE QUALIDADE</h2><div id="v42QOut"></div></div>`;document.body.appendChild(m)}const q=v42Quality();$('v42QOut').innerHTML=`<div class="v42-card ${q.score>=90?'v42-good':q.score>=70?'v42-warn':'v42-bad'}"><span>QUALIDADE DA SONDAGEM</span><b>${q.score}/100</b><div class="v42-bar"><i style="width:${q.score}%"></i></div></div><p>${q.items.map(escapeHTML).join('<br>')}</p><p class="v42-note">A checagem é heurística e deve ser revisada por um analista.</p>`;openModal('v42QModal')}
+function v42OpenReplay(){let m=document.getElementById('v42ReplayModal');if(!m){m=document.createElement('div');m.id='v42ReplayModal';m.className='modal';m.innerHTML=`<div class="card full-card"><button class="close" onclick="closeModal('v42ReplayModal')">FECHAR</button><h2>REPLAY DA SONDAGEM</h2><input id="v42Replay" class="v42-slider" type="range" min="0" max="15000" step="50" value="0"><div id="v42ReplayInfo" class="snapshot-box" style="margin-top:10px"></div><canvas id="v42ReplayCanvas" width="1000" height="450" style="margin-top:10px"></canvas></div>`;document.body.appendChild(m);$('v42Replay').oninput=v42DrawReplay}openModal('v42ReplayModal');const max=sorted().at(-1)?.altitude||0;$('v42Replay').max=max;$('v42Replay').value=0;v42DrawReplay()}
+function v42DrawReplay(){const z=Number($('v42Replay').value),n=at(z),c=$('v42ReplayCanvas'),dpr=Math.min(3,Math.max(1,devicePixelRatio||1)),W=1000,H=450;c.width=W*dpr;c.height=H*dpr;c.style.width='100%';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#101820';x.fillRect(0,0,W,H);const p=sorted().filter(a=>a.altitude<=z);x.strokeStyle='#d62828';x.lineWidth=3;x.beginPath();p.forEach((a,i)=>{const X=80+a.temperatura*7+500,Y=H-50-a.altitude/Math.max(1,sorted().at(-1).altitude)*350;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.strokeStyle='#247ba0';x.beginPath();p.forEach((a,i)=>{const X=80+a.dewpoint*7+500,Y=H-50-a.altitude/Math.max(1,sorted().at(-1).altitude)*350;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();if(n){x.fillStyle='#64d8ff';x.beginPath();x.arc(80+n.temperatura*7+500,H-50-n.altitude/Math.max(1,sorted().at(-1).altitude)*350,7,0,2*Math.PI);x.fill()}$('v42ReplayInfo').textContent=n?`Nível atual: ${n.altitude.toFixed(0)} m • ${n.pressao.toFixed(1)} hPa • T ${n.temperatura.toFixed(1)} °C • Td ${n.dewpoint.toFixed(1)} °C • vento ${n.direcao.toFixed(0)}°/${n.vento.toFixed(1)} kt`:'0 km — mova o slider para iniciar';}
+function v42CompareDelta(){const A=state.compareA,B=state.compareB;if(!A||!B)return alert('Carregue A e B no comparador primeiro.');const calc=p=>{const old=state.perfil;state.perfil=p;touchProfile();const r=capeMetrics(),c=v42Composite(),out={mlcape:r?.mlcape,mucape:r?.mucape,cin:r?.mlcin,sh6:c.sh6,sr3:c.sr3,stp:c.stp,scp:c.scp};state.perfil=old;touchProfile();return out};const a=calc(A),b=calc(B);let html='<table class="v42-table"><tr><th>Parâmetro</th><th>A</th><th>B</th><th>Δ B−A</th></tr>';for(const k of ['mlcape','mucape','cin','sh6','sr3','stp','scp']){html+=`<tr><td>${k.toUpperCase()}</td><td>${v42Fmt(a[k])}</td><td>${v42Fmt(b[k])}</td><td>${v42Fmt((b[k]??0)-(a[k]??0))}</td></tr>`}html+='</table>';let m=document.getElementById('v42DeltaModal');if(!m){m=document.createElement('div');m.id='v42DeltaModal';m.className='modal';m.innerHTML="<div class='card'><button class='close' onclick=\"closeModal('v42DeltaModal')\">FECHAR</button><h2>COMPARADOR V4.2 — A vs B</h2><div id='v42Delta'></div></div>";document.body.appendChild(m)}$('v42Delta').innerHTML=html;openModal('v42DeltaModal')}
+function v42AddMenu(){const menu=document.querySelector('.menu');if(!menu||document.getElementById('v42DiagBtn'))return;const defs=[['v42DiagBtn','📊 DIAGNÓSTICO V4.2','v42OpenDiagnostics'],['v42HodoBtn','🌀 HODÓGRAFA V4.2','v42OpenHodoPanel'],['v42SRBtn','🌪️ STORM-RELATIVE WIND','v42OpenStormRelative'],['v42QBtn','🧪 QUALIDADE','v42OpenQuality'],['v42ReplayBtn','▶️ REPLAY','v42OpenReplay']];defs.forEach(([id,text,fn])=>{const b=document.createElement('button');b.id=id;b.textContent=text;b.onclick=window[fn];menu.appendChild(b)});const b=document.createElement('button');b.textContent='↔️ COMPARAR A vs B';b.onclick=v42CompareDelta;menu.appendChild(b)}
+function v42PatchSeverity(){try{const e=v42Environment(),cls=v42Classify();$('severityPanel').textContent=`Potencial de tempo severo: ${cls} • ambiente ${e.severe.toFixed(0)}/100`;const grid=$('metricGrid');if(grid){const c=v42Composite(),r=capeMetrics();grid.innerHTML='';[['MLCAPE',r?.mlcape,'J/kg'],['MUCAPE',r?.mucape,'J/kg'],['Shear 0–6',c.sh6,'kt'],['SRH 0–3',c.sr3,'m²/s²'],['STP',c.stp,''],['SCP',c.scp,'']].forEach(([n,v,u])=>{const d=document.createElement('div');d.className='metric';d.innerHTML=`<b>${v42Fmt(v)}</b><span>${n} • ${u}</span>`;grid.appendChild(d)})}}catch(e){}}
+function v42Init(){v42AddMenu();v42PatchSeverity();const oldUpdate=window.updateStatus;window.updateStatus=function(){oldUpdate();setTimeout(v42PatchSeverity,0)};if(window.updateSeverityPanel){const old=window.updateSeverityPanel;window.updateSeverityPanel=function(){old();v42PatchSeverity()}}}
+setTimeout(v42Init,50);
+</script>
+<script>
+/* ================================================================
+   MDS CNATS V4.2.1 — ADVANCED CONVECTIVE ENGINE PATCH
+   Extends V4.2 without removing the original UI.
+   ================================================================ */
+(function(){
+'use strict';
+
+const V421 = { manualMotion:{u:0,v:0}, muStep:25 };
+const $v = id => document.getElementById(id);
+const finite = v => Number.isFinite(Number(v));
+const numv = (v,d=1) => finite(v) ? Number(v).toFixed(d) : 'N/D';
+
+/* ---------- Thermodynamics: theta-e / moist lapse ---------- */
+function v421ThetaE(n){
+  if(!n || !finite(n.temperatura) || !finite(n.dewpoint) || !finite(n.pressao)) return null;
+  const T=n.temperatura+273.15, Td=n.dewpoint+273.15, p=n.pressao;
+  if(T<=0 || Td<=0 || p<=0) return null;
+  const r=mixingRatio(p,n.dewpoint); // kg/kg
+  const Tlcl=1/(1/(Td-56)+Math.log(T/Td)/800)+56;
+  const theta=T*Math.pow(1000/p,0.2854);
+  const re=r*1000;
+  return theta*Math.exp((3376/Tlcl-2.54)*re*(1+0.81*re/1000));
+}
+function v421MoistLapseRate(Tc,p,td=null){
+  const T=Math.max(180,Number(Tc)+273.15);
+  const pp=Math.max(100,Number(p)||800);
+  const TdUse=td==null?Tc:td;
+  const r=mixingRatio(pp,TdUse);
+  const Rd=287.05,Rv=461.5,Cp=1004,Lv=2.5e6,g=9.80665,eps=Rd/Rv;
+  const gamma=g*(1+Lv*r/(Rd*T))/(Cp+(Lv*Lv*r*eps)/(Rd*Rv*T*T));
+  return Math.max(0.002,Math.min(0.012,gamma));
+}
+function v421ParcelTemp(z,startZ,startT,startTd){
+  if(z<=startZ) return startT;
+  const l=lcl(startT,startTd), zl=startZ+l;
+  if(z<=zl) return startT-0.0098*(z-startZ);
+  let temp=startT-0.0098*l, zz=zl, guard=0;
+  const step=50;
+  while(zz<z && guard++<10000){
+    const dz=Math.min(step,z-zz), env=at(zz);
+    const pp=env?.pressao ?? 800;
+    const gamma=v421MoistLapseRate(temp,pp,temp);
+    temp-=gamma*dz; zz+=dz;
+  }
+  return temp;
+}
+function v421ParcelVirtual(env,startZ,startT,startTd){
+  const tp=v421ParcelTemp(env.altitude,startZ,startT,startTd);
+  const w=mixingRatio(env.pressao,tp);
+  return (tp+273.15)*(1+0.61*w);
+}
+function v421ParcelBuoy(env,startZ,startT,startTd){
+  const tvp=v421ParcelVirtual(env,startZ,startT,startTd);
+  const tve=virtualTemperature(env.temperatura,env.pressao,env.dewpoint);
+  return 9.80665*(tvp-tve)/Math.max(1,tve);
+}
+function v421ParcelPath(startZ,startT,startTd,topZ=null,step=50){
+  const p=sorted(); if(p.length<2)return null;
+  const zmax=Math.min(topZ==null?p[p.length-1].altitude:topZ,p[p.length-1].altitude);
+  if(zmax<=startZ)return null;
+  const points=[];
+  for(let z=startZ;z<=zmax;z+=step){
+    const zz=Math.min(z,zmax),env=at(zz); if(env)points.push({altitude:zz,pressao:env.pressao,temperatura:v421ParcelTemp(zz,startZ,startT,startTd),buoyancy:v421ParcelBuoy(env,startZ,startT,startTd)});
+    if(zz===zmax)break;
+  }
+  let lfc=null,el=null;
+  for(let i=0;i<points.length-1;i++){
+    const a=points[i],b=points[i+1];
+    if(lfc===null && a.buoyancy<=0 && b.buoyancy>0){const f=a.buoyancy/(a.buoyancy-b.buoyancy);lfc=a.altitude+f*(b.altitude-a.altitude)}
+    if(lfc!==null && el===null && a.buoyancy>=0 && b.buoyancy<0){const f=a.buoyancy/(a.buoyancy-b.buoyancy);el=a.altitude+f*(b.altitude-a.altitude)}
+  }
+  return {points,lcl:startZ+lcl(startT,startTd),lfc,el};
+}
+function v421CapeForParcel(startZ,startT,startTd,profile=null){
+  const p=profile||resampleProfile(50); if(p.length<2)return null;
+  const path=v421ParcelPath(startZ,startT,startTd,p[p.length-1].altitude,50); if(!path)return null;
+  let cape=0,cin=0;
+  for(let i=0;i<path.points.length-1;i++){
+    const a=path.points[i],b=path.points[i+1],e=.5*(a.buoyancy+b.buoyancy)*(b.altitude-a.altitude);
+    if(e>0) cape+=e; else cin+=e;
+  }
+  return {cape:Math.max(0,cape),cin,lcl:path.lcl-startZ,lfc:path.lfc,el:path.el};
+}
+function v421PressureCandidates(){
+  const p=sorted(); if(!p.length)return [];
+  const maxP=Math.floor(p[0].pressao/25)*25, minP=Math.max(300,Math.ceil(p[p.length-1].pressao/25)*25);
+  const out=[];
+  for(let q=maxP;q>=minP;q-=25){const n=atPressure(q);if(n)out.push(n)}
+  for(const n of p.filter(x=>x.pressao>=minP)) out.push(n);
+  const seen=new Set();
+  return out.filter(n=>{const k=Math.round(n.pressao);if(seen.has(k))return false;seen.add(k);return true});
+}
+function v421CapeMetrics(){
+  if(state.perfil.length<2)return null;
+  if(state.capeCache?.version===state.profileVersion && state.capeCache?.advanced)return state.capeCache.value;
+  const p=resampleProfile(50), s=sorted()[0]; if(!s)return null;
+  const surface=v421CapeForParcel(s.altitude,s.temperatura,s.dewpoint,p);
+  const low=lowest100(state.perfil), mlT=low.reduce((a,n)=>a+n.temperatura,0)/low.length, mlTd=low.reduce((a,n)=>a+n.dewpoint,0)/low.length;
+  const ml=v421CapeForParcel(s.altitude,mlT,mlTd,p);
+  let best=null,bestSrc=null;
+  for(const n of v421PressureCandidates()){
+    const r=v421CapeForParcel(n.altitude,n.temperatura,n.dewpoint,p);
+    if(r && (!best || r.cape>best.cape)){best=r;bestSrc=n}
+  }
+  const value={surface,mlcape:ml?.cape??null,mlcin:ml?.cin??null,mllcl:ml?.lcl??null,ml_lfc:ml?.lfc??null,ml_el:ml?.el??null,ml_t:mlT,ml_td:mlTd,mucape:best?.cape??null,mucin:best?.cin??null,mulcl:best?.lcl??null,mu_lfc:best?.lfc??null,mu_el:best?.el??null,mu_source:bestSrc,resampled_levels:p.length,mu_search_step_hpa:25};
+  state.capeCache={version:state.profileVersion,advanced:true,value}; return value;
+}
+
+/* ---------- Interpolation in ln(P), wind in vector space ---------- */
+function v421AtPressure(q){
+  const p=sorted().filter(n=>n.pressao>0).sort((a,b)=>b.pressao-a.pressao); if(p.length<2)return null;
+  if(q>p[0].pressao||q<p[p.length-1].pressao)return null;
+  for(let i=0;i<p.length-1;i++){
+    const a=p[i],b=p[i+1]; if(a.pressao>=q&&q>=b.pressao){
+      const f=(Math.log(q)-Math.log(a.pressao))/(Math.log(b.pressao)-Math.log(a.pressao));
+      const [ua,va]=uv(a.direcao,a.vento),[ub,vb]=uv(b.direcao,b.vento);
+      const u=interp(ua,ub,f),v=interp(va,vb,f);
+      return {altitude:interp(a.altitude,b.altitude,f),pressao:q,temperatura:interp(a.temperatura,b.temperatura,f),dewpoint:interp(a.dewpoint,b.dewpoint,f),direcao:(Math.atan2(-u,-v)*180/Math.PI+360)%360,vento:Math.hypot(u,v)};
+    }
+  }
+  return null;
+}
+
+/* ---------- PWAT / DCAPE / diagnostics ---------- */
+function v421PWAT(){
+  const p=sorted().slice().sort((a,b)=>b.pressao-a.pressao); if(p.length<2)return null;
+  let integ=0;
+  for(let i=0;i<p.length-1;i++){
+    const a=p[i],b=p[i+1],qa=mixingRatio(a.pressao,a.dewpoint)/(1+mixingRatio(a.pressao,a.dewpoint)),qb=mixingRatio(b.pressao,b.dewpoint)/(1+mixingRatio(b.pressao,b.dewpoint));
+    integ+=.5*(qa+qb)*Math.abs(a.pressao-b.pressao)*100/9.80665;
+  }
+  return integ;
+}
+function v421DCAPE(){
+  const p=sorted(); if(p.length<3)return null; let best={cape:0,source:null};
+  for(const n of p.filter(x=>x.pressao<=800&&x.pressao>=400)){
+    let dc=0; const z0=n.altitude, top=p[0].altitude;
+    for(let z=z0;z>top;z-=50){
+      const zz=Math.max(top,z-50),mid=at((z+zz)/2); if(!mid)continue;
+      const tparcel=v421ParcelTemp((z+zz)/2,z0,n.temperatura,n.dewpoint);
+      const tvp=(tparcel+273.15)*(1+0.61*mixingRatio(mid.pressao,tparcel));
+      const tve=virtualTemperature(mid.temperatura,mid.pressao,mid.dewpoint);
+      dc+=Math.max(0,9.80665*(tve-tvp)/Math.max(1,tvp))*50;
+    }
+    if(dc>best.cape)best={cape:dc,source:n};
+  }
+  return best.cape?Math.min(3000,best.cape):0;
+}
+function v421TotalTotals(){const a=v421AtPressure(850),b=v421AtPressure(500);return a&&b?a.temperatura+a.dewpoint-2*b.temperatura:null}
+function v421Equilibrium(){const r=v421CapeMetrics(); if(!r?.surface?.el)return null; const e=at(r.surface.el); return e?.temperatura??null}
+
+/* ---------- Composite severe environment ---------- */
+function v421Composite(){
+  const r=v421CapeMetrics(), sh1=shear(1000),sh3=shear(3000),sh6=shear(6000),sr1=srh(1000,'bunkers-right'),sr3=srh(3000,'bunkers-right');
+  const mlc=Math.max(0,Number(r?.mlcape)||0), muc=Math.max(0,Number(r?.mucape)||0), cin=Number(r?.mlcin)||0, lclv=Math.max(0,Number(r?.mllcl)||0), dcape=v421DCAPE()||0;
+  const stp=Math.max(0,(mlc/1500)*(Math.max(0,sr1)/150)*(Math.max(0,sh6)/20)*Math.max(0,(2000-lclv)/1000)*Math.max(0,(200+cin)/200));
+  const scp=Math.max(0,(muc/1000)*(Math.max(0,sr3)/50)*(Math.max(0,sh6)/20));
+  const ehi=mlc*Math.max(0,sr1)/160000;
+  const brn=sh6?mlc/(0.5*Math.pow(sh6*0.514444,2)):null;
+  const brnShear=sh6?Math.sqrt(2*mlc/Math.max(1,brn))/0.514444:null;
+  const ship=Math.max(0,(muc/1500)*(Math.max(0,sh6)/20));
+  const esrh=Math.max(0,sr3)*Math.sqrt(Math.max(0,muc/1000));
+  return {stp,scp,ship,cin,dcape,mucape:muc,esrh,ehi,brn,brnShear,sh1,sh3,sh6,sr1,sr3};
+}
+function v421Environment(){
+  const r=v421CapeMetrics(),c=v421Composite(),pw=v421PWAT(),li=liftedIndex();
+  const norm=(v,max)=>Math.max(0,Math.min(1,(Number(v)||0)/max));
+  const thermo=Math.round(100*(.45*norm(r?.mlcape,3000)+.25*norm(r?.mucape,4000)+.2*Math.max(0,Math.min(1,(-Number(li||0)+2)/8))+.1*Math.max(0,Math.min(1,((200+Number(r?.mlcin||0))/200)))));
+  const kin=Math.round(100*(.35*norm(c.sh1,25)+.3*norm(c.sh6,50)+.35*norm(c.sr3,300)));
+  const moist=Math.round(100*Math.min(1,.65*norm(pw,45)+.35*norm(r?.ml_td,25)));
+  const org=Math.round(100*(.4*norm(c.stp,4)+.35*norm(c.scp,8)+.25*norm(c.sr3,300)));
+  const severe=Math.round(.30*thermo+.30*kin+.15*moist+.25*org);
+  return {thermo,kin,moist,org,severe,pwat:pw};
+}
+function v421Classify(){
+  const e=v421Environment(),r=v421CapeMetrics(),c=v421Composite();
+  if((r?.mlcape||0)<500 && (c.sh6||0)<20)return '🟢 Fraco';
+  if(e.severe>=82 && c.stp>=2 && c.sr3>=150)return '🟣 Altamente favorável a supercélulas';
+  if(e.severe>=68)return '🔴 Favorável a tempo severo';
+  if(e.severe>=50)return '🟠 Favorável a tempestades fortes';
+  if(e.severe>=30)return '🟡 Instável';
+  return '🟢 Fraco';
+}
+
+/* ---------- Stronger QA ---------- */
+function v421Quality(){
+  const p=state.perfil.slice().sort((a,b)=>a.altitude-b.altitude); let score=100,errors=[],warn=[];
+  if(p.length<2)return {score:0,errors:['Perfil insuficiente.'],warnings:[],items:['✗ Menos de 2 níveis']};
+  for(let i=0;i<p.length;i++){
+    const n=p[i];
+    if(!finite(n.altitude)||n.altitude<0) {errors.push(`Nível ${i+1}: altitude inválida`);score-=10}
+    if(!finite(n.pressao)||n.pressao<=0) {errors.push(`Nível ${i+1}: pressão inválida`);score-=10}
+    if(!finite(n.temperatura)||n.temperatura<-100||n.temperatura>60){errors.push(`Nível ${i+1}: temperatura suspeita`);score-=6}
+    if(!finite(n.dewpoint)||n.dewpoint<-120||n.dewpoint>50){errors.push(`Nível ${i+1}: Dew Point suspeito`);score-=6}
+    if(n.dewpoint>n.temperatura+0.5){errors.push(`Nível ${i+1}: Td > T`);score-=5}
+    if(!finite(n.vento)||n.vento<0||n.vento>250){errors.push(`Nível ${i+1}: vento inválido/suspeito`);score-=5}
+    if(i){const a=p[i-1],dz=n.altitude-a.altitude,dp=n.pressao-a.pressao,dt=n.temperatura-a.temperatura,dtd=n.dewpoint-a.dewpoint;
+      if(dz<=0){errors.push(`Níveis fora de ordem na linha ${i+1}`);score-=10}
+      if(dp>5){errors.push(`Pressão aumentando com altitude entre ${a.altitude.toFixed(0)}–${n.altitude.toFixed(0)} m`);score-=10}
+      if(dz>1000)warn.push(`Gap vertical > 1 km: ${dz.toFixed(0)} m`); else if(dz>500)warn.push(`Gap vertical > 500 m: ${dz.toFixed(0)} m`);
+      if(Math.abs(dt)>12)warn.push(`Salto de temperatura: ${dt.toFixed(1)} °C`);
+      if(Math.abs(dtd)>12)warn.push(`Salto de Dew Point: ${dtd.toFixed(1)} °C`);
+      const dd=Math.abs(((n.direcao-a.direcao+180)%360)-180); if(dd>100&&dz<500)warn.push(`Mudança brusca de direção: ${dd.toFixed(0)}°`);
+    }
+  }
+  const maxGap=Math.max(...p.slice(1).map((n,i)=>n.altitude-p[i].altitude));
+  score-=Math.min(15,warn.length*2); score=Math.max(0,Math.min(100,Math.round(score)));
+  const items=[];
+  if(errors.length)errors.forEach(x=>items.push('✗ '+x));
+  if(!errors.some(x=>x.toLowerCase().includes('pressão')))items.push('✓ Pressão consistente');
+  if(!errors.some(x=>x.toLowerCase().includes('altitude')))items.push('✓ Altitude consistente');
+  if(!errors.some(x=>x.toLowerCase().includes('temperatura')))items.push('✓ Temperatura válida');
+  if(!errors.some(x=>x.toLowerCase().includes('dew')))items.push('✓ Dew Point válido');
+  items.push(`✓ ${p.length} níveis`); items.push(`• Gap máximo: ${maxGap.toFixed(0)} m`); items.push(`• Cobertura vertical: ${p[0].altitude.toFixed(0)}–${p[p.length-1].altitude.toFixed(0)} m`); warn.forEach(x=>items.push('⚠ '+x));
+  return {score,errors,warnings:warn,items};
+}
+
+/* ---------- Analyst dashboard ---------- */
+function v421Card(label,value,unit='',tone=''){return `<div class="v421-card ${tone}"><span>${label}</span><b>${value}</b><small>${unit}</small></div>`}
+function v421Tone(v,thresholds=[]){const n=Number(v);if(!finite(n))return '';if(thresholds.length&&n>=thresholds[1])return 'bad';if(thresholds.length&&n>=thresholds[0])return 'warn';return ''}
+function v421OpenDiagnostics(){
+  if(state.perfil.length<2)return alert('Adicione/importa pelo menos dois níveis.');
+  let m=$v('v421DiagModal'); if(!m){m=document.createElement('div');m.id='v421DiagModal';m.className='modal';document.body.appendChild(m)}
+  const r=v421CapeMetrics(),c=v421Composite(),e=v421Environment(),q=v421Quality(),pw=v421PWAT(),tt=v421TotalTotals(),eq=v421Equilibrium(),li=liftedIndex(),sho=showalterIndex(),ki=kIndex(),theta=v421ThetaE(sorted()[0]);
+  const bm=bunkersStormMotion(6000);
+  const card=(l,v,u,t='')=>v421Card(l,finite(v)?numv(v,1):'N/D',u,t);
+  m.innerHTML=`<div class="card full-card v421-dashboard"><button class="close" onclick="closeModal('v421DiagModal')">FECHAR</button><h2>📊 DIAGNÓSTICO CONVECTIVO V4.2.1</h2>
+  <div class="v421-banner"><b>${v421Classify()}</b><span>Ambiente composto: ${e.severe}/100</span></div>
+  <h3>🌡️ TERMODINÂMICA</h3><div class="v421-grid">${card('SBCAPE',r?.surface?.cape,'J/kg',[1500,2500])}${card('MLCAPE',r?.mlcape,'J/kg',[1500,2500])}${card('MUCAPE',r?.mucape,'J/kg',[2000,3000])}${card('SBCIN',r?.surface?.cin,'J/kg')}${card('MLCIN',r?.mlcin,'J/kg')}${card('MUCIN',r?.mucin,'J/kg')}${card('LCL',r?.mllcl,'m')}${card('LFC',r?.ml_lfc,'m')}${card('EL',r?.ml_el,'m')}${card('Lifted Index',li,'K')}${card('Showalter',sho,'K')}${card('K-Index',ki,'K')}${card('Total Totals',tt,'K')}${card('PWAT',pw,'mm')}${card('DCAPE',c.dcape,'J/kg')}${card('θe',theta,'K')}${card('Equilibrium T',eq,'°C')}</div>
+  <div class="v421-sub">MU parcel: <b>${r?.mu_source?numv(r.mu_source.pressao,0)+' hPa':'N/D'}</b> • MUCAPE ${numv(r?.mucape)} • MUCIN ${numv(r?.mucin)} • MULCL ${numv(r?.mulcl,0)} m • MULFC ${numv(r?.mu_lfc,0)} m • MUEL ${numv(r?.mu_el,0)} m</div>
+  <h3>🌀 CINEMÁTICA</h3><div class="v421-grid">${card('Shear 0–1 km',c.sh1,'kt',[15,25])}${card('Shear 0–3 km',c.sh3,'kt',[25,40])}${card('Shear 0–6 km',c.sh6,'kt',[30,50])}${card('SRH 0–1 km',c.sr1,'m²/s²',[100,200])}${card('SRH 0–3 km',c.sr3,'m²/s²',[150,300])}${card('Bunkers Right',bm?numv(windKt(bm.right.u,bm.right.v),1):'N/D','kt')}${card('Bunkers Left',bm?numv(windKt(bm.left.u,bm.left.v),1):'N/D','kt')}</div>
+  <h3>💥 COMPOSTOS</h3><div class="v421-grid">${card('STP',c.stp,'',[1,3])}${card('SCP',c.scp,'',[2,8])}${card('SHIP',c.ship,'')}${card('EHI',c.ehi,'')}${card('ESRH',c.esrh,'')}${card('BRN',c.brn,'')}${card('BRN Shear',c.brnShear,'kt')}</div>
+  <h3>🧠 MODO ANALISTA</h3><div class="v421-radar">${[['TERMODINÂMICA',e.thermo],['CISALHAMENTO',e.kin],['UMIDADE',e.moist],['ORGANIZAÇÃO',e.org],['TEMPO SEVERO',e.severe]].map(x=>`<div><span>${x[0]}</span><b>${x[1]}/100</b><i><em style="width:${x[1]}%"></em></i></div>`).join('')}</div>
+  <div class="v421-summary"><b>Interpretação física</b><p>Instabilidade: <strong>${e.thermo>=75?'ALTA':e.thermo>=45?'MODERADA':'BAIXA'}</strong> • Cisalhamento: <strong>${e.kin>=75?'FORTE':e.kin>=45?'MODERADO':'FRACO'}</strong> • Umidade: <strong>${e.moist>=75?'ALTA':e.moist>=45?'MODERADA':'BAIXA'}</strong> • Organização: <strong>${e.org>=75?'ALTA':e.org>=45?'MODERADA':'BAIXA'}</strong></p><p class="v421-note">Indicadores compostos são diagnósticos do ambiente, não previsões automáticas. Forçamento, cobertura de dados e estrutura convectiva devem ser avaliados separadamente.</p></div>
+  <h3>🧪 QUALIDADE</h3><div class="v421-quality"><b>QUALIDADE: ${q.score}/100</b><div class="v421-bar"><i style="width:${q.score}%"></i></div>${q.items.map(escapeHTML).join('<br>')}</div>
+  </div>`;
+  openModal('v421DiagModal');
+}
+
+/* ---------- Advanced hodograph ---------- */
+function v421OpenHodo(){
+  let m=$v('v421HodoModal');if(!m){m=document.createElement('div');m.id='v421HodoModal';m.className='modal';document.body.appendChild(m)}
+  m.innerHTML=`<div class="card full-card"><button class="close" onclick="closeModal('v421HodoModal')">FECHAR</button><h2>🌀 HODÓGRAFA METEOROLÓGICA</h2><div class="v421-hodo-layout"><canvas id="v421HodoCanvas" width="1200" height="820"></canvas><div id="v421HodoStats" class="v421-side"></div></div></div>`;
+  openModal('v421HodoModal'); requestAnimationFrame(v421DrawHodo);
+}
+function v421DrawHodo(){
+  const c=$v('v421HodoCanvas'); if(!c)return;const dpr=Math.min(3,Math.max(1,devicePixelRatio||1)),W=1200,H=820;c.width=W*dpr;c.height=H*dpr;c.style.width='100%';const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#101820';x.fillRect(0,0,W,H);
+  const p=sorted(), base=p[0];if(!base)return;const pts=p.map(n=>{const [u,v]=uvMs(n.direcao,n.vento);return{u,v,z:n.altitude}}),max=Math.max(30,...pts.map(a=>Math.hypot(a.u,a.v)))+10,cx=W*.48,cy=H*.53,sc=Math.min(W,H)*.36/max;
+  x.strokeStyle='#334650';x.lineWidth=1;for(let r=10;r<=max;r+=10){x.beginPath();x.arc(cx,cy,r*sc,0,Math.PI*2);x.stroke();x.fillStyle='#9aa';x.font='11px Arial';x.fillText(r+' kt',cx+r*sc+4,cy-2)}for(let a=0;a<360;a+=30){const rad=a*Math.PI/180;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+max*sc*Math.sin(rad),cy-max*sc*Math.cos(rad));x.stroke()}
+  const layers=[[0,1000,'0–1 km'],[0,3000,'0–3 km'],[0,6000,'0–6 km'],[0,9000,'0–9 km']];const lineCols=['#ff7f0e','#00bcd4','#9ef01a','#c084fc'];layers.forEach(([z0,dz,label],idx)=>{const a=at(base.altitude+z0),b=at(base.altitude+dz);if(!a||!b)return;const ua=uvMs(a.direcao,a.vento),ub=uvMs(b.direcao,b.vento);x.strokeStyle=lineCols[idx];x.lineWidth=idx===2?7:5;x.beginPath();x.moveTo(cx+ua[0]*sc,cy-ua[1]*sc);x.lineTo(cx+ub[0]*sc,cy-ub[1]*sc);x.stroke();});
+  x.strokeStyle='#d62828';x.lineWidth=3;x.beginPath();pts.forEach((n,i)=>{const X=cx+n.u*sc,Y=cy-n.v*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();
+  [1000,3000,6000,9000].forEach(z=>{const n=at(base.altitude+z);if(!n)return;const [u,v]=uvMs(n.direcao,n.vento);x.fillStyle='#fff';x.beginPath();x.arc(cx+u*sc,cy-v*sc,5,0,Math.PI*2);x.fill();x.fillText((z/1000)+' km',cx+u*sc+8,cy-v*sc-6)});
+  const bm=bunkersStormMotion(6000),mw=meanWind(6000),c42=v421Composite();
+  if(mw){x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([10,7]);x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+mw.u*sc,cy-mw.v*sc);x.stroke();x.setLineDash([])}
+  if(bm){[['#ff4d6d',bm.right,'R'],['#6aa9ff',bm.left,'L']].forEach(([col,mv,lab])=>{x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+mv.u*sc,cy-mv.v*sc);x.stroke();x.fillStyle=col;x.fillText('Bunkers '+lab,cx+mv.u*sc+8,cy-mv.v*sc)});}
+  const stats=[`Shear 0–1 km: ${numv(c42.sh1,1)} kt`,`Shear 0–3 km: ${numv(c42.sh3,1)} kt`,`Shear 0–6 km: ${numv(c42.sh6,1)} kt`,`SRH 0–1 km: ${numv(c42.sr1,0)} m²/s²`,`SRH 0–3 km: ${numv(c42.sr3,0)} m²/s²`,`Mean Wind: ${mw?((Math.atan2(-mw.u,-mw.v)*180/Math.PI+360)%360).toFixed(0)+'° / '+(Math.hypot(mw.u,mw.v)/.514444).toFixed(1)+' kt':'N/D'}`,`Bunkers Right: ${bm?((Math.atan2(-bm.right.u,-bm.right.v)*180/Math.PI+360)%360).toFixed(0)+'° / '+(windKt(bm.right.u,bm.right.v)).toFixed(1)+' kt':'N/D'}`,`Bunkers Left: ${bm?((Math.atan2(-bm.left.u,-bm.left.v)*180/Math.PI+360)%360).toFixed(0)+'° / '+(windKt(bm.left.u,bm.left.v)).toFixed(1)+' kt':'N/D'}`,`Curvatura: ${v42Curvature()}`];$v('v421HodoStats').innerHTML=stats.map(s=>`<div>${escapeHTML(s)}</div>`).join('');
+}
+
+/* ---------- Location + professional report text ---------- */
+function v421LocationBlock(){try{return locationForReports()}catch(e){return 'Localização: N/D'}}
+function v421ReportText(){
+ const r=v421CapeMetrics(),c=v421Composite(),e=v421Environment(),q=v421Quality();
+ return [`MDS CNATS — ANÁLISE ATMOSFÉRICA`,`CLASSIFICAÇÃO: ${v421Classify()}`,``,v421LocationBlock(),``, `TERMODINÂMICA`,`SBCAPE: ${numv(r?.surface?.cape)} J/kg`,`MLCAPE: ${numv(r?.mlcape)} J/kg`,`MUCAPE: ${numv(r?.mucape)} J/kg`,`SBCIN: ${numv(r?.surface?.cin)} J/kg`,`MLCIN: ${numv(r?.mlcin)} J/kg`,`MUCIN: ${numv(r?.mucin)} J/kg`,`LCL: ${numv(r?.mllcl)} m`,`LFC: ${numv(r?.ml_lfc)} m`,`EL: ${numv(r?.ml_el)} m`,`LI: ${numv(liftedIndex())} K`,`Showalter: ${numv(showalterIndex())} K`,`K: ${numv(kIndex())}`,`Total Totals: ${numv(v421TotalTotals())}`,`PWAT: ${numv(v421PWAT())} mm`,`DCAPE: ${numv(c.dcape)} J/kg`,`θe: ${numv(v421ThetaE(sorted()[0]))} K`,`Equilibrium T: ${numv(v421Equilibrium())} °C`,``,`CINEMÁTICA`,`Shear 0–1: ${numv(c.sh1)} kt`,`Shear 0–3: ${numv(c.sh3)} kt`,`Shear 0–6: ${numv(c.sh6)} kt`,`SRH 0–1: ${numv(c.sr1)} m²/s²`,`SRH 0–3: ${numv(c.sr3)} m²/s²`,``,`COMPOSTOS`,`STP: ${numv(c.stp)}`,`SCP: ${numv(c.scp)}`,`SHIP: ${numv(c.ship)}`,`EHI: ${numv(c.ehi)}`,`BRN: ${numv(c.brn)}`,``,`RADAR MENTAL`,`Termodinâmica: ${e.thermo}/100`,`Cisalhamento: ${e.kin}/100`,`Umidade: ${e.moist}/100`,`Organização: ${e.org}/100`,`Tempo severo: ${e.severe}/100`,``,`QA: ${q.score}/100`,``,`OBSERVAÇÃO: índices compostos são indicadores ambientais, não previsões automáticas.`].join('\n');
+}
+function v421ExportReport(){const text=v421ReportText();if(window.jspdf?.jsPDF){const {jsPDF}=window.jspdf;const doc=new jsPDF();const lines=doc.splitTextToSize(text,180);doc.text(lines,15,15);doc.save('MDS_CNATS_V4_2_Analise.pdf')}else{downloadBlob(text,'MDS_CNATS_V4_2_Analise.txt','text/plain;charset=utf-8')}}
+
+/* ---------- Menu ---------- */
+function v421AddMenu(){const menu=document.querySelector('.menu');if(!menu)return;const defs=[['v421DiagBtn','🧠 MODO ANALISTA','v421OpenDiagnostics'],['v421HodoBtn','🌀 HODÓGRAFA AVANÇADA','v421OpenHodo'],['v421ReportBtn','📄 RELATÓRIO PROFISSIONAL','v421ExportReport']];defs.forEach(([id,label,fn])=>{if($v(id))return;const b=document.createElement('button');b.id=id;b.textContent=label;b.onclick=window[fn];menu.appendChild(b)})}
+function v421PatchSeverity(){try{const e=v421Environment(),cls=v421Classify(),grid=$v('metricGrid');if($v('severityPanel')){$v('severityPanel').textContent=`Potencial de tempo severo: ${cls} • ambiente ${e.severe}/100`}$v('severityPanel')?.classList.add('v421-severity');if(grid){const r=v421CapeMetrics(),c=v421Composite();grid.replaceChildren();[['SBCAPE',r?.surface?.cape,'J/kg'],['MLCAPE',r?.mlcape,'J/kg'],['MUCAPE',r?.mucape,'J/kg'],['Shear 0–6',c.sh6,'kt'],['SRH 0–3',c.sr3,'m²/s²'],['STP',c.stp,''],['SCP',c.scp,''],['PWAT',v421PWAT(),'mm']].forEach(([n,v,u])=>{const d=document.createElement('div');d.className='metric';const b=document.createElement('b');b.textContent=numv(v,1);const s=document.createElement('span');s.textContent=n+' • '+u;d.append(b,s);grid.appendChild(d)})}}catch(e){console.warn('V4.2.1 severity:',e)}}
+
+/* ---------- Public exports ---------- */
+Object.assign(window,{v421ThetaE,v421MoistLapseRate,v421CapeMetrics,v421PWAT,v421DCAPE,v421Composite,v421Environment,v421Classify,v421Quality,v421OpenDiagnostics,v421OpenHodo,v421DrawHodo,v421ReportText,v421ExportReport});
+
+function init(){v421AddMenu();v421PatchSeverity();const old=window.updateStatus;if(old&&!old.__v421){const wrap=function(){old.apply(this,arguments);setTimeout(v421PatchSeverity,0)};wrap.__v421=true;window.updateStatus=wrap}setTimeout(v421PatchSeverity,100)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+setTimeout(init,500);
+})();
+</script>
+</body>
+</html>
